@@ -19,13 +19,14 @@ export interface SwitchLook {
 
 export const SWITCH_LOOKS = {
   /**
-   * The owner's own switch, read from their photos: a pale blue top housing, a mint green bottom,
-   * a periwinkle stem and gold legs. Solid, not clear. This is the one the site shows.
+   * The owner's own switch, read again from their close photos: a pale powder-blue top housing, a
+   * soft grey-mint bottom, a lavender stem and gold legs. Pastel and solid, not clear. This is the
+   * one the site shows.
    */
   'periwinkle': {
-    top: { colour: 0x8fb4e3, clear: 0 },
-    bottom: { colour: 0x7fcfab, clear: 0 },
-    stem: 0x6f62dc,
+    top: { colour: 0xb2c9ea, clear: 0 },
+    bottom: { colour: 0xa2d0c1, clear: 0 },
+    stem: 0x7e77da,
     spring: 0xc3c6ca,
     contacts: 0xc8a55a,
   },
