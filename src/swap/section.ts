@@ -49,6 +49,8 @@ export const SWAP = {
    * bottom reading "press a key" over a board that would not answer (owner's testing; D-137).
    */
   liveFrom: 0.88,
+  /** The share of the way in over which the hint, button and status line fade in, ending at liveFrom. */
+  controls: 0.07,
   /**
    * Scrolling back up, every pulled part is home by here, however fast the page moves: this is
    * where the board above starts to come apart (CLOSE_SHARE in scroll/progress.ts). Between
@@ -145,6 +147,7 @@ export function createSwapSection({ keyboard, rig, element, whole, requestFrame 
   /** A switch asked for before the board was whole, or -1. */
   let waiting = -1;
   let lastWords = -1;
+  let lastControls = -1;
   let moving = false;
   let away = 0;
   let shownLive = false;
@@ -294,7 +297,8 @@ export function createSwapSection({ keyboard, rig, element, whole, requestFrame 
       // The hint, the button and the status line are shown a little more widely than keys can be
       // pulled: scrolling back up from the close-up they return with the rest of the words, which
       // follow the scroll, and are all there by the time a key can be pulled again.
-      const visible = progress >= SWAP.liveFrom && away < 1;
+      // Shown from the start of their own fade-in (SWAP.controls), which ends just as keys can be pulled.
+      const visible = progress >= SWAP.liveFrom - SWAP.controls && away < 1;
       if (visible !== shownLive) {
         shownLive = visible;
         if (button) button.disabled = !visible;
@@ -389,6 +393,14 @@ export function createSwapSection({ keyboard, rig, element, whole, requestFrame 
           // Unseen, they must not take clicks meant for the keys under them.
           words.style.visibility = shown > 0 ? '' : 'hidden';
           lastWords = shown;
+        }
+        // The hint, the button and the status line fade in with the scroll over the last stretch
+        // before keys can be pulled, and are wholly there by then; scrolling back down into the
+        // close-up they fade with the scroll as well.
+        const controls = Math.round(clamp01((progress - SWAP.liveFrom) / SWAP.controls + 1) * (1 - away) * 100) / 100;
+        if (controls !== lastControls) {
+          words.style.setProperty('--controls', String(controls));
+          lastControls = controls;
         }
       }
       return moving;

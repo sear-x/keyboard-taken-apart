@@ -96,16 +96,12 @@
   opacity: 0;
 }
 
-/* Coming back (scrolling up from the close-up) they arrive gently; they still leave at once. */
+/* While shown, their opacity follows the scroll (--controls, written by swap/section.ts): no timed fade. */
 .swap[data-live] .swap-hint,
-.swap[data-live] .swap-status {
-  transition: opacity 280ms var(--ease);
-}
-
-.swap-button:not(:disabled) {
-  transition:
-    opacity 280ms var(--ease),
-    transform 150ms var(--ease);
+.swap[data-live] .swap-status,
+.swap[data-live] .swap-button:not(:disabled) {
+  opacity: var(--controls, 1);
+  transition: transform 150ms var(--ease);
 }
 
 /* Without the picture there is nothing to press: the heading and the paragraph stand alone. */
