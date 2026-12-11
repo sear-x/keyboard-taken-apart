@@ -9,6 +9,7 @@ import './styles/apart.css';
 
 import './styles/colours.css';
 import './styles/swap.css';
+import './styles/inside.css';
 
 import { installCapture, isCapture } from './app/capture';
 import { startLoop } from './app/loop';
@@ -25,6 +26,7 @@ import { readLook } from './look/variants';
 import { createDirector } from './opening/director';
 import type { Hero } from './scene/hero';
 import { fadeFirstScreen } from './scroll/first-screen';
+import { mountSwitch } from './switch/section';
 
 /**
  * The first script. It is small on purpose: it puts the opening's line drawing on screen with a
@@ -42,6 +44,10 @@ function start(): void {
   const canvas = document.querySelector<HTMLCanvasElement>('#stage');
   if (!canvas) return;
   const root = document.documentElement;
+
+  // The switch close-up is a drawing, not 3D: it is there whether or not the board can be drawn.
+  const stopSwitch = mountSwitch();
+  if (stopSwitch) window.addEventListener('pagehide', (event) => !event.persisted && stopSwitch());
 
   const look = readLook();
   root.dataset.page = look.page;

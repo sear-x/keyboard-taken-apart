@@ -6,6 +6,7 @@
 - the opening drawing that fills into the board;
 - the first screen, with typing and the colourway picker;
 - the scroll section where the board comes apart into its eight layers;
+- "One switch, cut open": a drawing of one switch with a quarter cut away, which works when a key is held or the drawing is pressed;
 - the last screen, where the board is whole again and any key's cap and switch can be pulled out and put back.
 
 **The look (current choices):**
@@ -29,7 +30,14 @@
 
 **Tuning the framing.** Where the board sits on the first and last screens is one set of numbers (`FRAMING` in `src/scene/view.ts`). `npm run dev` shows a folded "Framing" slider panel in the corner to change them while watching; the real site never loads it.
 
-**What's next:** a close-up of one switch (step 3), after the owner has checked this look live.
+**The switch close-up (current choices):**
+- It is the one dark sheet on the page, in the room's own ink, so the switch's colours stand out; everything else stays paper.
+- The switch is the owner's Periwinkle one, standing in a piece of plate over a piece of circuit board with its socket, on a small stand. A lamp on the stand is wired to the socket and lights when the two gold contacts touch: that is the "letter sent".
+- Hold any key, or press and hold on the drawing, to push the stem down. Left alone for a few seconds it presses itself. With "reduce motion" it only shows up or down.
+- No numbers or readouts. A screen reader is told in words when the contacts meet and part.
+- It is a drawing, not 3D, so it shows even where the board cannot be drawn.
+- Built with the anatomy skill (`.claude/skills/anatomy`). `src/switch/iso-kit.ts` is the skill's drawing kit copied in unchanged; the sizes are in `src/switch/model.ts`, the drawing in `figure.ts`, the motion in `live.ts`. Timing is the `MOTION` block at the top of `live.ts`.
+- Left out of the skill on purpose: its readout card, its print sheets and its screenshot scripts.
 
 **How to see it:** double-click `preview.bat`.
 
