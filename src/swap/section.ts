@@ -294,8 +294,7 @@ export function createSwapSection({ keyboard, rig, element, whole, requestFrame 
       // The hint, the button and the status line are shown a little more widely than keys can be
       // pulled: scrolling back up from the close-up they return with the rest of the words, which
       // follow the scroll, and are all there by the time a key can be pulled again.
-      // From the moment the words start to fade in: inside them, these simply fade with the rest.
-      const visible = progress >= SWAP.words[0] && away < 1;
+      const visible = progress >= SWAP.liveFrom && away < 1;
       if (visible !== shownLive) {
         shownLive = visible;
         if (button) button.disabled = !visible;
