@@ -42,7 +42,8 @@ export const INSIDE = {
   pullOut: [0, 0.06],
   rising: [0, 0.17],
   cameraIn: [0, 0.15],
-  apartOut: [0.17, 0.3],
+  // It starts to come apart while still rising, soon after it has left the board.
+  apartOut: [0.07, 0.21],
   apartIn: [0.4, 0.5],
   capOn: [0.44, 0.52],
   glassOn: [0.42, 0.5],
