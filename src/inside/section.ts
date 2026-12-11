@@ -44,20 +44,20 @@ export const INSIDE = {
   cameraIn: [0, 0.15],
   // It starts to come apart while still rising, soon after it has left the board.
   apartOut: [0.035, 0.17],
-  apartIn: [0.4, 0.5],
-  capOn: [0.44, 0.52],
-  glassOn: [0.42, 0.5],
+  apartIn: [0.29, 0.38],
+  capOn: [0.33, 0.41],
+  glassOn: [0.31, 0.39],
   glassOff: [0.8, 0.85],
-  turn: [0.4, 0.53],
-  pressDown: [0.55, 0.67],
-  pressUp: [0.71, 0.77],
+  turn: [0.29, 0.43],
+  pressDown: [0.46, 0.62],
+  pressUp: [0.68, 0.76],
   goingHome: [0.84, 1],
   /** The words for the two halves, and the parts' names, each shown between these. */
-  wordsParts: [0.12, 0.42],
-  wordsPress: [0.5, 0.82],
+  wordsParts: [0.05, 0.31],
+  wordsPress: [0.39, 0.82],
   /** The camera, apart and pressed: degrees round and above, millimetres away, and the height above the switch's seat it looks at. */
   apartView: { yaw: 30, yawDrift: 18, pitch: 13, distance: 262, tall: 400, aim: 5.5 },
-  pressView: { yaw: 122, pitch: 9, distance: 104, tall: 170, aim: 2.5 },
+  pressView: { yaw: 93, pitch: 3, distance: 84, tall: 150, aim: 1 },
   /** Where the picture sits on a wide screen (to the right of the words) and a tall one (above them). */
   wide: { shiftRight: 0.1, shiftDown: 0 },
   narrow: { shiftRight: 0.12, shiftDown: -0.07 },
@@ -237,7 +237,7 @@ export function createInsideSection({ keyboard, swap, switchLook, element, size,
       const pressView = INSIDE.pressView;
       const k = ease(p, INSIDE.turn);
       const frame = tall ? INSIDE.narrow : INSIDE.wide;
-      pose.yaw = mix(apartView.yaw + apartView.yawDrift * ramp(p, [0.035, 0.42]), pressView.yaw, k);
+      pose.yaw = mix(apartView.yaw + apartView.yawDrift * ramp(p, [0.035, 0.31]), pressView.yaw, k);
       pose.pitch = mix(apartView.pitch, pressView.pitch, k);
       pose.distance = mix(tall ? apartView.tall : apartView.distance, tall ? pressView.tall : pressView.distance, k);
       pose.shiftRight = frame.shiftRight;
@@ -318,7 +318,7 @@ export function createInsideSection({ keyboard, swap, switchLook, element, size,
       for (let i = 0; i < steps.length; i += 1) setOpacity(steps, shown.steps, i, within(p, windows[i] ?? [2, 3]));
 
       // Each part's name, level with the part, all ending on one line to its left.
-      const named = clamp01((apart - 0.72) / 0.22);
+      const named = clamp01((apart - 0.12) / 0.45);
       const perMm = size.height / (2 * Math.tan((LENS.fov * Math.PI) / 360) * view.distance);
       const capMiddle = body + capAbove + SWITCH_HEIGHTS.top + 4;
       const heights = [capMiddle, ...hero.middles.map((y) => body + y)];
