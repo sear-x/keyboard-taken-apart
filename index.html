@@ -2,15 +2,111 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#0e0f11" />
-    <title>Keyboard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>The keyboard, taken apart</title>
+    <meta
+      name="description"
+      content="What happens between your finger and the letter: a mechanical keyboard you can type on, pull apart and look inside."
+    />
+    <!-- Keep these two colours the same as --page and --ink in src/styles/tokens.css. -->
+    <meta name="theme-color" content="#c9cbcc" />
+    <link rel="icon" href="data:," />
+    <!--
+      The keycap legend face, asked for early so the legends are drawn once, with the right letters,
+      but at low priority: nothing the first frame needs waits behind it.
+    -->
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      crossorigin
+      fetchpriority="low"
+      href="/node_modules/@fontsource/barlow/files/barlow-latin-600-normal.woff2"
+    />
+    <!-- Painted before any script runs, so the first frame is never a white flash. -->
+    <style>
+      html { background: #c9cbcc; color: #17191b; }
+      /* The lit backdrop; the same gradient as --sweep in src/styles/tokens.css. */
+      .backdrop { position: fixed; inset: 0; height: 100lvh; background: radial-gradient(125% 95% at 52% 58%, #d9dbdc 0%, #cbcdce 38%, #b3b5b7 100%); }
+      /* Shown once the board starts to turn solid; see base.css. */
+      .hero-foot { opacity: 0; visibility: hidden; }
+    </style>
   </head>
   <body>
-    <canvas id="stage" aria-label="A mechanical keyboard. Scrolling moves the camera around it."></canvas>
-    <div class="vignette" aria-hidden="true"></div>
-    <!-- The page's height is what there is to scroll through; the picture stays fixed behind it. -->
-    <main id="track"></main>
+    <!-- The backdrop the canvas is seen against. -->
+    <div class="backdrop" aria-hidden="true"></div>
+    <!-- The one WebGL canvas. Decorative: everything it shows is also said in the page text. -->
+    <canvas id="stage" aria-hidden="true"></canvas>
+
+    <main>
+      <section class="hero" aria-labelledby="title">
+        <h1 id="title">The keyboard, taken apart</h1>
+        <p class="hero-note">
+          A 65% mechanical keyboard: an aluminium case, a metal plate, 67 switches and 67 keycaps.
+        </p>
+        <!--
+          Said in words, for anyone who cannot see the picture: what the keyboard on screen does.
+          The picture itself is a canvas and is hidden from screen readers.
+        -->
+        <div class="hero-foot">
+          <p class="hero-hint">
+            <span class="for-keys">Type something. Each key you press goes down on the keyboard on screen. You can also click its keys.</span>
+            <span class="for-touch">Tap the keys. Each one goes down as you press it.</span>
+          </p>
+          <!-- The colour choices are added here by the first script (src/colour/picker.ts): they need the picture. -->
+          <div class="colours" hidden></div>
+        </div>
+      </section>
+
+      <!--
+        Pull it apart. Plain text first: without the canvas this is a heading and a list. With it,
+        the page scrolls through this section while the board separates, and each line sits beside
+        its layer (src/styles/apart.css, src/apart/).
+      -->
+      <section class="apart" aria-labelledby="apart-title">
+        <div class="apart-pin">
+          <h2 id="apart-title">Eight layers, top to bottom</h2>
+          <ol class="apart-list">
+            <li><strong>Keycaps</strong> The part you touch. Each row is a different height, to meet your fingers.</li>
+            <li><strong>Switches</strong> Sixty-seven, all linear: straight down, no click. Contacts close 2.1 mm into a 3.9 mm press.</li>
+            <li><strong>Plate</strong> Aluminium. Each switch snaps into its own 14 mm square; long keys get wider slots.</li>
+            <li><strong>Plate foam</strong> Cut to the plate's outline, with a hole for every switch. It fills the space under the plate.</li>
+            <li><strong>Thin foam</strong> A polyethylene sheet laid on the circuit board. Every switch pin passes through its own hole.</li>
+            <li><strong>Circuit board</strong> Each switch pushes into a socket underneath, so it can be pulled out and swapped. The stabilisers for the long keys screw on here.</li>
+            <li><strong>Case foam</strong> Lies on the floor of the case. Its windows leave room for the sockets above.</li>
+            <li><strong>Case</strong> One piece of machined aluminium. The plate touches it only through six soft blocks. USB-C enters at the middle of the back.</li>
+          </ol>
+        </div>
+      </section>
+
+      <!--
+        Every switch pulls out. The last screen: the board is whole again, and pressing a key lifts
+        that key's cap and switch out of it (src/swap/). Without the canvas it is a heading and a
+        paragraph.
+      -->
+      <section class="swap" aria-labelledby="swap-title">
+        <div class="swap-words">
+          <h2 id="swap-title">Every switch pulls out</h2>
+          <p>Nothing here is soldered. Each switch pushes through the plate into a socket on the circuit board and is held by its two metal legs, so one can be pulled out and another pushed in.</p>
+          <p class="swap-hint">
+            <span class="for-keys">Press a key, or click one: its keycap and switch lift out of the board. Press it again to put them back.</span>
+            <span class="for-touch">Tap a key: its keycap and switch lift out of the board. Tap it again to put them back.</span>
+          </p>
+          <button type="button" class="swap-button" disabled>Pull a switch out</button>
+          <p class="swap-status" role="status"></p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="credit">
+      <p>
+        Modelled on a real 65% aluminium keyboard, from the drawings and build guide its maker publishes
+        (CERN-OHL-P-2.0 and CC BY 4.0), and on a real linear switch, from its maker's ratings and an independent
+        lab's measurements. No maker's name or mark is shown, and nothing here is for sale.
+      </p>
+      <p>Drawn with three.js (MIT licence). Set in Barlow (SIL Open Font Licence). Site by sear-x.</p>
+    </footer>
+
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

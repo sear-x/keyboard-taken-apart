@@ -1,0 +1,39 @@
+/* Design tokens. Page colour and type were chosen by side-by-side pictures in M1 (DECISIONS.md D-040). */
+:root {
+  --page: #c9cbcc; /* cool mid grey, a photographer's seamless backdrop */
+  /*
+   * The backdrop as a lit paper sweep (D-097): brightest on the table where the board sits, under
+   * the main light, falling off up the wall behind and into the corners. Painted behind the fixed
+   * canvas, so it stays put while the page scrolls. Repeated in index.html for the first frame.
+   * The darkest corner still gives the secondary text 5:1.
+   */
+  --sweep: radial-gradient(125% 95% at 52% 58%, #d9dbdc 0%, #cbcdce 38%, #b3b5b7 100%);
+  --ink: #17191b; /* near-black */
+  --ink-soft: #40444a; /* secondary text; 6.0:1 on --page */
+  --accent: #b8452f; /* muted red, same as the Esc key; used rarely */
+
+  /* The same family as the keycap legends. */
+  --font: 'Barlow', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --gutter: clamp(1.25rem, 5vw, 4rem);
+  --measure: 34rem;
+}
+
+/*
+ * The two directions that lost the comparison, kept so the review capture can photograph them
+ * again. Reached only through ?page=warm or ?page=dark.
+ */
+[data-page='warm'] {
+  --page: #e8e5df; /* warm light grey */
+  --sweep: none;
+  --ink: #1d1b19;
+  --ink-soft: #5c5852;
+  --font: 'Instrument Sans Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+[data-page='dark'] {
+  --page: #151516; /* near black */
+  --sweep: none;
+  --ink: #ecebe8;
+  --ink-soft: #a3a19c;
+}

@@ -1,0 +1,173 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--page);
+  color: var(--ink);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  position: relative; /* the closing credit is placed against the end of the page (swap.css) */
+  margin: 0;
+  min-height: 100svh;
+}
+
+/*
+ * The backdrop: a lit paper sweep, fixed behind the canvas (its first rule is in index.html, so it
+ * is there for the first frame).
+ */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  height: 100vh;
+  height: 100lvh;
+  z-index: 0;
+  background: var(--sweep);
+  pointer-events: none;
+}
+
+[data-stage='none'] .backdrop {
+  display: none;
+}
+
+/* One canvas, fixed behind the page text. It never takes pointer events away from scrolling. */
+#stage {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  /*
+   * The tallest the viewport ever gets. On phones the address bar sliding away would otherwise
+   * resize the canvas, and every resize throws away and reallocates its pixels mid-scroll.
+   * Scenes must frame for the smaller visible area (100svh), since the bottom strip can be covered.
+   */
+  height: 100vh;
+  height: 100lvh;
+  display: block;
+  z-index: 0;
+  touch-action: pan-y;
+}
+
+/* No WebGL available: the text carries the page on its own. */
+[data-stage='none'] #stage {
+  display: none;
+}
+
+main {
+  position: relative;
+  z-index: 1;
+  /*
+   * Some page text is placed by a transform that follows a part of the 3D picture (the pull-apart's
+   * lines and marks). If the picture goes off the side of the screen the text must not make the
+   * page wider: on a phone a wider page is shown zoomed out. `clip` cuts without making a scroller.
+   */
+  overflow-x: clip;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* The first screen. Title at the top, the keyboard in the middle, one hint at the bottom. */
+.hero {
+  min-height: 100svh;
+  padding: var(--gutter);
+  display: grid;
+  grid-template-rows: auto auto 1fr auto;
+  gap: 0.5rem;
+  /* The text sits over the canvas but must not swallow presses meant for the scene later. */
+  pointer-events: none;
+}
+
+.hero > * {
+  pointer-events: auto;
+}
+
+/*
+ * The foot of the first screen: one line saying what the keyboard on screen does, and the colour
+ * choices. Both are about the solid board, so both wait for it: hidden until the first script
+ * reports that the board has started to show (data-opening="filling"), then they arrive with
+ * opacity only. The hiding rule is repeated in index.html so nothing flashes before this file loads.
+ */
+.hero-foot {
+  grid-row: 4;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.75rem 2rem;
+  opacity: 0;
+  visibility: hidden;
+}
+
+[data-opening='filling'] .hero-foot,
+[data-opening='done'] .hero-foot {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 300ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+/* No opening was played (review pictures of the board at rest), or no picture at all: simply there. */
+[data-opening='off'] .hero-foot,
+[data-stage='none'] .hero-foot {
+  opacity: 1;
+  visibility: visible;
+}
+
+.hero-hint {
+  color: var(--ink);
+  font-weight: 600;
+  max-width: 30rem;
+}
+
+/* Without the picture there is nothing to type on. */
+[data-stage='none'] .hero-hint {
+  display: none;
+}
+
+/*
+ * Two wordings of every line about pressing keys: one for a keyboard and mouse, one for a touch
+ * screen. Only one is ever in the page as far as a reader, or a screen reader, is concerned.
+ */
+.for-touch {
+  display: none;
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .for-keys {
+    display: none;
+  }
+
+  .for-touch {
+    display: inline;
+  }
+}
+
+/* A mouse over a key: it can be pressed. Set from the scene (input/board-pointer.ts). */
+@media (hover: hover) and (pointer: fine) {
+  [data-over-key] {
+    cursor: pointer;
+  }
+}
+
+/* Read by screen readers, not shown. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Close-up views exist for review pictures only; the page text would sit across them. */
+[data-view]:not([data-view='hero']) main,
+[data-view]:not([data-view='hero']) .hero-foot,
+[data-view]:not([data-view='hero']) footer {
+  visibility: hidden;
+}

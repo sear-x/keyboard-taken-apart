@@ -1,0 +1,132 @@
+/*
+ * The colour choices on the first screen (owner's round after M4, item 2; DECISIONS.md D-121).
+ * A real group of radio buttons, built by src/colour/picker.ts: Tab reaches it, the arrow keys
+ * move through it, and a screen reader reads each choice's name. Each choice is drawn as three
+ * small keycaps in that colourway's own colours, on a chip in its case colour.
+ */
+.colours {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+  /* The chips, with the chosen one's name beside them: one row, so the board keeps the screen. */
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+/* On a wide screen the group sits at the right edge, the name to the left of the chips. */
+@media (min-width: 48rem) {
+  .colours {
+    flex-direction: row-reverse;
+  }
+}
+
+.colours[hidden] {
+  display: none;
+}
+
+/* The group's name is for screen readers ("Keyboard colours"); the chips speak for themselves on screen. */
+.colours-title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.colours-list {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.colours-choice {
+  position: relative;
+  display: block;
+  /* A finger needs 44 px; the drawing inside is smaller. */
+  width: 3rem;
+  height: 2.75rem;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* The radio itself covers its choice and is invisible: it takes the clicks and the focus. */
+.colours-choice input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.colours-chip {
+  position: absolute;
+  inset: 0.375rem 0.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  border-radius: 0.45rem;
+  background: var(--case);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.25), inset 0 0 0 1px rgb(255 255 255 / 0.12);
+  pointer-events: none;
+  transition: transform 140ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.colours-chip i {
+  width: 0.625rem;
+  height: 0.75rem;
+  border-radius: 2px;
+  box-shadow: inset 0 -2px 0 rgb(0 0 0 / 0.16);
+}
+
+.colours-chip i:nth-child(1) {
+  background: var(--accent-key);
+}
+
+.colours-chip i:nth-child(2) {
+  background: var(--alpha);
+}
+
+.colours-chip i:nth-child(3) {
+  background: var(--mod);
+}
+
+/* The chosen one: a ring in the text colour, and a short bar under it. */
+.colours-choice input:checked + .colours-chip {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.colours-choice input:focus-visible + .colours-chip {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* Pressed like a key: it goes down as the pointer does, not when it lifts. */
+.colours-choice input:active + .colours-chip {
+  transform: scale(0.96);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .colours-choice input:not(:checked):hover + .colours-chip {
+    transform: translateY(-1px);
+  }
+}
+
+.colours-name {
+  font-size: 0.875rem;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .colours-chip {
+    transition: none;
+  }
+}

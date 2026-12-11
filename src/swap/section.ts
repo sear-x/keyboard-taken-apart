@@ -1,0 +1,305 @@
+import type { Clock } from '../app/clock';
+import { prefersReducedMotion } from '../app/reduced-motion';
+import type { Keyboard } from '../keyboard/keyboard';
+import { CapMove } from '../keyboard/keycaps';
+import { KEYS } from '../keyboard/layout';
+import { BOARD_HEIGHT, CASE_HALF } from '../keyboard/shape';
+import type { LightRig } from '../lighting/light-rig';
+import { KEY_SHADOW } from '../lighting/studio';
+import { easeInOutSine } from '../motion/easing';
+import { stepSpring, type SpringConfig, type SpringState } from '../motion/spring';
+import type { Raised } from '../scene/pick';
+import type { CameraStop, Section } from '../scene/sections';
+import { swapPose, type Pose, type SolvedView, type Subject } from '../scene/view';
+import { createEnterScroll } from '../scroll/progress';
+
+/**
+ * "Every switch pulls out" (owner's round after M4, item 1; DECISIONS.md D-120).
+ *
+ * What it shows: on this board the switches are not soldered. Each pushes through the plate into
+ * a socket on the circuit board, held by two metal legs, and can be pulled straight out.
+ *
+ * One action, one result: press a key (or click or tap it) and that key's cap and switch come up
+ * out of the board, the cap clear of the switch so the switch can be seen, leaving the empty
+ * square in the plate. Press it again and it goes back in. Nothing else happens.
+ *
+ * How it moves: the cap leads and the switch follows a moment later; going back, the switch
+ * seats first and the cap comes down onto it. Both are springs, so a second press half-way
+ * through simply turns them round from where they are. The camera stays where it is. At most three switches are out at once. With "reduce motion" the parts still travel (it is the whole point of
+ * the section) but without the lag between them, the overshoot or the camera move.
+ */
+export const SWAP = {
+  /** Millimetres the switch comes up: its legs end well clear of the plate. */
+  switchPull: 24,
+  /** Millimetres the cap comes up: clear of the top of the switch's stem. */
+  capPull: 44,
+  /** Seconds the second part waits for the first. */
+  lag: 0.07,
+  /** Pulled out by hand: quick, with a trace of overshoot at the top. */
+  out: { stiffness: 420, damping: 30 } satisfies SpringConfig,
+  /** Pushed home: it arrives and stops. */
+  home: { stiffness: 520, damping: 46 } satisfies SpringConfig,
+  calm: { stiffness: 900, damping: 60 } satisfies SpringConfig,
+  // The camera does not answer a pulled switch at all. It used to come in toward the key, which
+  // swung the whole board when a key near an edge was clicked; the view here already has room
+  // above the board for the parts that stand out of it (owner's testing after M4, item 10).
+  /**
+   * Switches pull out once the section has been reached: this far into view (0..1), which is when
+   * its words have fully arrived and just after the board above has closed (that takes the first
+   * 0.7). Before that a key only presses. It was 0.85, which left a visitor a little short of the
+   * bottom reading "press a key" over a board that would not answer (owner's testing; D-137).
+   */
+  liveFrom: 0.75,
+  /** The words arrive over this part of the section's entry. */
+  wordsFrom: 0.55,
+  wordsTo: 0.75,
+  /**
+   * How many switches can be out at once. Pulling one more puts the oldest back. Three is enough
+   * to show that any key will do, and few enough that the board stays readable and each lifted
+   * part can still be told from its neighbours (owner's testing after M4, item 9).
+   */
+  most: 3,
+  /** The camera has arrived when the section is this far in. */
+  cameraBy: 0.99,
+} as const;
+
+const REST = { position: 0.02, velocity: 0.5 } as const;
+
+interface Pulled {
+  out: boolean;
+  /** Seconds since it was last pressed. */
+  since: number;
+  cap: SpringState;
+  body: SpringState;
+}
+
+export interface SwapSection extends Section {
+  /** The section is in view and the board is whole: a key press here pulls a switch instead of pressing the key. */
+  readonly live: boolean;
+  /** Pull key `index`'s switch out, or put it back. */
+  toggle(index: number): void;
+  /** Keys standing above the board, with how far their caps and switches stand, for finding them under the pointer. */
+  readonly raised: ReadonlyMap<number, Raised>;
+}
+
+export interface SwapOptions {
+  keyboard: Keyboard;
+  rig: LightRig;
+  /** The section's element on the page (`.swap`). */
+  element: HTMLElement;
+  /** The board is whole: every layer is back in the case. */
+  whole(): boolean;
+  requestFrame: () => void;
+}
+
+const clamp01 = (value: number) => Math.min(Math.max(value, 0), 1);
+
+/** What a key is called in a sentence. */
+function keyName(index: number): string {
+  const { legend, code } = KEYS[index];
+  if (code === 'Space') return 'space bar';
+  return Array.isArray(legend) ? legend[1] : legend;
+}
+
+export function createSwapSection({ keyboard, rig, element, whole, requestFrame }: SwapOptions): SwapSection {
+  const scroll = createEnterScroll(element, requestFrame);
+  const words = element.querySelector<HTMLElement>('.swap-words');
+  const button = element.querySelector<HTMLButtonElement>('.swap-button');
+  const status = element.querySelector<HTMLElement>('.swap-status');
+  const light = rig.claim();
+
+  const pulled = new Map<number, Pulled>();
+  const raised = new Map<number, Raised>();
+  /** The keys that are out, oldest first. */
+  const order: number[] = [];
+  let outCount = 0;
+  let lastOut = KEYS.findIndex((key) => key.code === 'KeyG');
+
+  const subject: Subject = { halfWidth: CASE_HALF.width, halfDepth: CASE_HALF.depth, height: BOARD_HEIGHT, centre: [0, 0] };
+  const stop: CameraStop = { pose: swapPose(1), subject, share: 0 };
+  const pose: Pose = { ...swapPose(1), target: [0, 0, 0] };
+
+  let progress = 0;
+  let live = false;
+  let lastWords = -1;
+  let moving = false;
+
+  const say = (): void => {
+    if (button) {
+      button.textContent = outCount > 0 ? (outCount > 1 ? 'Put the switches back' : 'Put the switch back') : 'Pull a switch out';
+      button.setAttribute('aria-pressed', String(outCount > 0));
+    }
+  };
+  const announce = (index: number, out: boolean): void => {
+    if (!status) return;
+    const name = keyName(index);
+    status.textContent = out
+      ? `The ${name} switch is out of the board: its housing, the stem on top and two metal legs under it. Its square in the plate is empty.`
+      : `The ${name} switch is back in its socket.`;
+  };
+
+  const toggle = (index: number): void => {
+    if (!live) return;
+    let entry = pulled.get(index);
+    if (!entry) {
+      entry = { out: false, since: 0, cap: { position: 0, velocity: 0 }, body: { position: 0, velocity: 0 } };
+      pulled.set(index, entry);
+    }
+    entry.out = !entry.out;
+    entry.since = 0;
+    outCount += entry.out ? 1 : -1;
+    const at = order.indexOf(index);
+    if (at >= 0) order.splice(at, 1);
+    if (entry.out) {
+      lastOut = index;
+      order.push(index);
+      // One more than there is room for: the one that has been out longest goes back.
+      if (order.length > SWAP.most) {
+        const oldest = pulled.get(order.shift()!);
+        if (oldest?.out) {
+          oldest.out = false;
+          oldest.since = 0;
+          outCount -= 1;
+        }
+      }
+    }
+    announce(index, entry.out);
+    say();
+    requestFrame();
+  };
+  const putAllBack = (): void => {
+    for (const entry of pulled.values()) {
+      if (!entry.out) continue;
+      entry.out = false;
+      entry.since = 0;
+    }
+    if (outCount > 0 && status) status.textContent = 'Every switch is back in its socket.';
+    outCount = 0;
+    order.length = 0;
+    say();
+    requestFrame();
+  };
+  const onButton = (): void => {
+    if (outCount > 0) putAllBack();
+    else toggle(lastOut);
+  };
+  button?.addEventListener('click', onButton);
+  say();
+
+  // The credit lies over the bottom of this screen; the screen keeps that much clear (swap.css).
+  // Measured when the layout changes, never in a frame.
+  const credit = document.querySelector<HTMLElement>('.credit');
+  const creditWatch = credit
+    ? new ResizeObserver(() => document.documentElement.style.setProperty('--credit-space', `${credit.offsetHeight}px`))
+    : null;
+  if (credit) creditWatch?.observe(credit);
+
+  return {
+    name: 'swap',
+    stops: [stop],
+    raised,
+    get live() {
+      return live;
+    },
+    toggle,
+    step(_clock: Clock, free: boolean, aspect: number) {
+      progress = free ? scroll.progress() : 0;
+      const wasLive = live;
+      live = progress >= SWAP.liveFrom && whole();
+      // Leaving the section puts every switch back: the board above must be whole to come apart.
+      if (wasLive && !live && outCount > 0) putAllBack();
+      if (wasLive !== live) {
+        if (button) button.disabled = !live;
+        // Until then its words do not take clicks meant for the keys under them (swap.css).
+        element.toggleAttribute('data-live', live);
+        // Read by the key input: here Space belongs to the board, not to scrolling (input/keys.ts).
+        if (live) document.documentElement.dataset.swap = 'live';
+        else delete document.documentElement.dataset.swap;
+      }
+
+      const base = swapPose(aspect);
+      pose.yaw = base.yaw;
+      pose.pitch = base.pitch;
+      pose.distance = base.distance;
+      pose.fill = base.fill;
+      pose.shiftDown = base.shiftDown;
+      pose.shiftRight = base.shiftRight ?? 0;
+      pose.target[1] = base.target[1];
+      stop.pose = pose;
+      stop.share = easeInOutSine(clamp01(progress / SWAP.cameraBy));
+      moving = false;
+    },
+    update(clock: Clock, _view: SolvedView) {
+      const calm = prefersReducedMotion();
+      let top = 0;
+      let changed = false;
+      for (const [index, entry] of pulled) {
+        entry.since += clock.delta;
+        const late = calm || entry.since >= SWAP.lag;
+        const spring = calm ? SWAP.calm : entry.out ? SWAP.out : SWAP.home;
+        // Coming out the cap leads; going home the switch does. Until its turn comes, the other
+        // part carries on with what it was doing, so a press half-way through never freezes it.
+        const capTarget = entry.out || !late ? SWAP.capPull : 0;
+        const bodyTarget = entry.out && late ? SWAP.switchPull : 0;
+        const capBefore = entry.cap.position;
+        const bodyBefore = entry.body.position;
+        // (A cap still seated when its key is pressed twice quickly has nothing to carry on with.)
+        if (entry.out || late || capBefore > 0) stepSpring(entry.cap, capTarget, spring, clock.delta);
+        stepSpring(entry.body, bodyTarget, spring, clock.delta);
+        // A part cannot go below its seat.
+        for (const part of [entry.cap, entry.body]) {
+          if (part.position < 0) {
+            part.position = 0;
+            part.velocity = 0;
+          }
+        }
+        // The cap never comes down past the top of its switch.
+        if (entry.cap.position < entry.body.position) entry.cap.position = entry.body.position;
+
+        const capRest = Math.abs(entry.cap.position - (entry.out ? SWAP.capPull : 0)) < REST.position && Math.abs(entry.cap.velocity) < REST.velocity;
+        const bodyRest = Math.abs(entry.body.position - (entry.out ? SWAP.switchPull : 0)) < REST.position && Math.abs(entry.body.velocity) < REST.velocity;
+        if (capRest && bodyRest) {
+          entry.cap.position = entry.out ? SWAP.capPull : 0;
+          entry.body.position = entry.out ? SWAP.switchPull : 0;
+          entry.cap.velocity = entry.body.velocity = 0;
+        } else {
+          moving = true;
+        }
+        if (entry.cap.position !== capBefore || entry.body.position !== bodyBefore) changed = true;
+        keyboard.keycaps.move(index, CapMove.Pull, entry.cap.position);
+        keyboard.switches.setPull(index, entry.body.position);
+        top = Math.max(top, entry.cap.position);
+        if (entry.cap.position > 0) {
+          const lift = raised.get(index);
+          if (lift) {
+            lift.cap = entry.cap.position;
+            lift.body = entry.body.position;
+          } else raised.set(index, { cap: entry.cap.position, body: entry.body.position });
+        } else raised.delete(index);
+        if (!entry.out && capRest && bodyRest) pulled.delete(index);
+      }
+      if (changed) rig.touch();
+      light.share = top > 0 ? 1 : 0;
+      light.top = top;
+      light.strength = KEY_SHADOW.intensity;
+
+      if (words) {
+        const shown = Math.round(clamp01((progress - SWAP.wordsFrom) / (SWAP.wordsTo - SWAP.wordsFrom)) * 100) / 100;
+        if (shown !== lastWords) {
+          words.style.opacity = String(shown);
+          lastWords = shown;
+        }
+      }
+      return moving;
+    },
+    dispose() {
+      scroll.dispose();
+      creditWatch?.disconnect();
+      document.documentElement.style.removeProperty('--credit-space');
+      button?.removeEventListener('click', onButton);
+      light.share = 0;
+      delete document.documentElement.dataset.swap;
+      if (words) words.style.opacity = '';
+    },
+  };
+}

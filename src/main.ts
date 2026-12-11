@@ -1,77 +1,207 @@
-import '@fontsource/barlow/600.css';
-import './style.css';
-import { getQuality } from './app/quality';
-import { COLOURWAYS, DEFAULT_COLOURWAY } from './keyboard/colourways';
-import { createKeyboard } from './keyboard/keyboard';
-import { LEGEND_FONT_QUERY } from './keyboard/legends';
-import { DEFAULT_SWITCH_LOOK } from './keyboard/switch-looks';
-import { createCameraMove } from './scene/camera-move';
-import { createFloor } from './scene/floor';
-import { createLighting } from './scene/lighting';
-import { createStage } from './scene/stage';
-import { createScroll } from './scroll/scroll';
-import { createPanel } from './tuning/panel';
-import { SETTINGS } from './tuning/settings';
+import '@fontsource/barlow/latin-400.css';
+import '@fontsource/barlow/latin-600.css';
+import './styles/tokens.css';
+import './styles/base.css';
+import './styles/type.css';
+import './styles/apart.css';
 
-/** Eases out of the start and into the end; `amount` 0 leaves `t` as it is. */
-function eased(t: number, amount: number): number {
-  const smooth = t * t * t * (t * (t * 6 - 15) + 10);
-  return t + (smooth - t) * amount;
+import './styles/colours.css';
+import './styles/swap.css';
+
+import { installCapture, isCapture } from './app/capture';
+import { startLoop } from './app/loop';
+import { onReducedMotionChange } from './app/reduced-motion';
+import './app/review';
+import { FrameStats } from './app/stats';
+import { createSurface } from './app/surface';
+import { nextFrame, noPause } from './app/yield';
+import { createPicker } from './colour/picker';
+import { createKeyInput } from './input/keys';
+import type { Colourway } from './keyboard/colourways';
+import { readLook } from './look/variants';
+import { createDirector } from './opening/director';
+import type { Hero } from './scene/hero';
+import { fadeFirstScreen } from './scroll/first-screen';
+
+/**
+ * The first script. It is small on purpose: it puts the opening's line drawing on screen with a
+ * few lines of plain WebGL, and only then fetches three.js and builds the solid board
+ * (DECISIONS.md D-030). Nothing in this file or in what it imports directly may import three.js.
+ */
+
+/** "rgb(23, 25, 27)" to [0.09, 0.098, 0.106]. */
+function readInk(): [number, number, number] {
+  const parts = getComputedStyle(document.documentElement).color.match(/[\d.]+/g) ?? ['23', '25', '27'];
+  return [Number(parts[0]) / 255, Number(parts[1]) / 255, Number(parts[2]) / 255];
 }
 
-async function start(): Promise<void> {
-  const canvas = document.querySelector<HTMLCanvasElement>('#stage')!;
-  const quality = getQuality();
-  const stage = createStage(canvas, quality);
+function start(): void {
+  const canvas = document.querySelector<HTMLCanvasElement>('#stage');
+  if (!canvas) return;
+  const root = document.documentElement;
 
-  // The key legends are drawn with this face, so it must be here before the board is built.
-  await document.fonts.load(LEGEND_FONT_QUERY).catch(() => undefined);
+  const look = readLook();
+  root.dataset.page = look.page;
+  root.dataset.view = look.view;
+  // The typeface of the page direction that lost the comparison: review builds only.
+  if (__REVIEW__ && look.page === 'warm') void import('@fontsource-variable/instrument-sans');
 
-  const keyboard = await createKeyboard(
-    stage.renderer,
-    quality,
-    { colours: COLOURWAYS[DEFAULT_COLOURWAY], brass: 'satin', switchLook: DEFAULT_SWITCH_LOOK },
-    () => Promise.resolve(),
+  const capture = isCapture();
+  const surface = createSurface(canvas, capture);
+  if (!surface) {
+    // No WebGL: the canvas is removed and the page text stands on its own (see base.css).
+    root.dataset.stage = 'none';
+    return;
+  }
+
+  // With a canvas, "pull it apart" is a section the page scrolls through while the board separates;
+  // without one it is a plain list (see apart.css).
+  root.dataset.apart = 'live';
+  fadeFirstScreen();
+
+  // The line about typing and the colour choices wait for the board to start showing (see base.css).
+  root.dataset.opening = look.opening ? 'running' : 'off';
+  const boardShowing = () => root.dataset.opening !== 'running';
+
+  // Everything that listens to the page is undone when the page goes (or the board fails).
+  const undo: Array<() => void> = [];
+
+  // The loop is created after the director, but input needs to wake it; this bridges the two.
+  let wake = () => {};
+  // In capture the script steps every frame itself, so a key event must not draw one of its own.
+  // Space is kept from scrolling only once the board is showing and can answer it.
+  const keys = createKeyInput(
+    () => {
+      if (!capture) wake();
+    },
+    boardShowing,
+    // On the last screen every key pulls its switch, the space bar's included (set by swap/section.ts).
+    () => root.dataset.swap === 'live',
   );
-  if (!keyboard.legends.drawn) keyboard.legends.draw();
-  keyboard.keycaps.commit();
-  stage.scene.add(keyboard.root);
+  undo.push(() => keys.dispose());
 
-  const floor = createFloor(keyboard.halfWidth, keyboard.halfDepth, quality.contactShadowSize);
-  stage.scene.add(floor.group);
+  const director = createDirector({
+    surface,
+    look,
+    ink: readInk(),
+    onFilling() {
+      if (root.dataset.opening === 'running') root.dataset.opening = 'filling';
+      performance.mark('board-showing');
+    },
+    onFilled() {
+      root.dataset.opening = 'done';
+      performance.mark('board-solid');
+    },
+  });
 
-  const reach = Math.hypot(keyboard.halfWidth, keyboard.halfDepth) + 90;
-  const lighting = createLighting(stage.renderer, stage.scene, keyboard.root, reach, quality);
-  const move = createCameraMove(stage.camera, keyboard.halfWidth, keyboard.halfDepth);
-  const scroll = createScroll();
+  // The colour choices. A choice made before the board exists is what the board is built in.
+  let hero: Hero | null = null;
+  let colourway: Colourway = look.caps;
+  const pickerHost = document.querySelector<HTMLElement>('.colours');
+  if (pickerHost && look.view === 'hero') {
+    const picker = createPicker(pickerHost, colourway, (name, x, y) => {
+      colourway = name;
+      hero?.setColourway(name, x, y, true);
+    });
+    undo.push(() => picker.dispose());
+  }
 
-  const applySettings = (): void => {
-    document.documentElement.style.setProperty('--screens', String(SETTINGS.scroll.screens));
-    scroll.setCatchUp(SETTINGS.scroll.catchUp);
-    scroll.remeasure();
-    floor.setContact(SETTINGS.light.contact);
-    stage.invalidate();
-  };
-  applySettings();
-  createPanel(SETTINGS, applySettings);
+  // Frame timing is recorded only where something reads it: review builds, and the speed
+  // measurement, which asks with `?stats`. A visitor's page keeps no such record.
+  const stats = __REVIEW__ || new URLSearchParams(location.search).has('stats') ? new FrameStats() : null;
+  if (stats) window.__stats = stats;
 
-  let shown = -1;
   let first = true;
-  stage.run((milliseconds) => {
-    scroll.update(milliseconds);
-    const progress = scroll.progress();
-    const moved = Math.abs(progress - shown) > 1e-5;
-    shown = progress;
-    // Cheap, so done every frame: a slider or a resize then shows at once.
-    const t = eased(progress, SETTINGS.scroll.ease);
-    move.apply(SETTINGS, t, stage.aspect());
-    lighting.apply(SETTINGS, t);
-    if (first) {
-      first = false;
-      canvas.classList.add('ready');
-    }
-    return moved;
+  const loop = startLoop(
+    (clock) => {
+      const moving = director.frame(clock);
+      if (first) {
+        first = false;
+        performance.mark('first-frame-drawn');
+        // The callback after this one runs once the browser has put that frame on screen.
+        requestAnimationFrame(() => performance.mark('first-frame-shown'));
+      }
+      return moving;
+    },
+    capture,
+    stats,
+  );
+
+  wake = capture ? loop.redraw : loop.invalidate;
+  undo.push(() => loop.stop());
+  // A new canvas size clears the canvas, so the new frame is drawn at once, before the browser can
+  // show the empty one (M2 review, finding 16).
+  surface.onResized(() => loop.redraw());
+  // After the context comes back, draw on the next frame: three.js has its own repairs to do first.
+  surface.onRestore(() => loop.invalidate());
+  undo.push(onReducedMotionChange(() => loop.invalidate()));
+
+  // The heavy part, fetched and built while the drawing is already on screen and moving: the
+  // build stops between its pieces to let a frame be drawn (scene/hero.ts). Capture steps time
+  // itself and wants no pauses.
+  const buildBoard = async (): Promise<void> => {
+    const { createHero } = await loadBoardCode();
+    performance.mark('board-code');
+    const built = await createHero(surface, keys, look, colourway, () => wake(), capture ? noPause : nextFrame, director.overlay);
+    undo.push(() => built.dispose());
+    await built.drawable;
+    // A colour chosen while the board was being built.
+    if (colourway !== look.caps) built.setColourway(colourway, 0, 0, false);
+    hero = built;
+    director.attach(built);
+    wake();
+    // Review capture waits for the legend font and any comparison option before taking pictures.
+    if (__REVIEW__ && capture) void built.ready.then(() => installCapture(loop));
+  };
+
+  buildBoard().catch((error: unknown) => {
+    // The drawing stays as it is: a complete picture, with the page text beside it. Nothing will
+    // pull apart or change colour, so those parts of the page go back to plain text.
+    delete root.dataset.apart;
+    root.dataset.opening = 'off';
+    document.querySelector('.colours')?.setAttribute('hidden', '');
+    console.error('The 3D board could not be built.', error);
+  });
+
+  // The page is going for good (not into the back-forward cache): stop listening, give back the graphics memory.
+  window.addEventListener('pagehide', (event) => {
+    if (event.persisted) return;
+    for (const step of undo.splice(0).reverse()) step();
   });
 }
 
-void start();
+/** Waits before each further try, if the connection does not announce it is back first. */
+const RETRY_AFTER_MS = [4000, 10000, 20000];
+
+/**
+ * Fetch the board's code. A dropped connection at the wrong moment should not leave the visitor
+ * with the drawing for good, so a failed fetch is tried again: when the browser says it is back
+ * online, or after a few seconds, three more times in all (M2 review, finding 12; one retry left
+ * a second failure stranded).
+ */
+async function loadBoardCode(): Promise<typeof import('./scene/hero')> {
+  try {
+    return await import('./scene/hero');
+  } catch (first) {
+    let last: unknown = first;
+    for (const wait of RETRY_AFTER_MS) {
+      await new Promise<void>((resolve) => {
+        window.addEventListener('online', () => resolve(), { once: true });
+        setTimeout(resolve, wait);
+      });
+      try {
+        // Firefox and Safari remember a failed module and fail it again at once from memory, so a
+        // retry asks for the same file under a fresh address. The address comes from the preload
+        // link the build puts in the page (vite.config.ts); the dev server has none and needs none.
+        const link = document.querySelector<HTMLLinkElement>('link[rel="modulepreload"][fetchpriority="low"]');
+        if (link) return (await import(/* @vite-ignore */ `${link.href}?retry=${Date.now()}`)) as typeof import('./scene/hero');
+        return await import('./scene/hero');
+      } catch (error) {
+        last = error;
+      }
+    }
+    throw last;
+  }
+}
+
+start();

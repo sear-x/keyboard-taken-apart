@@ -22,8 +22,6 @@ export interface Switches {
   setDip(index: number, millimetres: number): void;
   /** Lift the whole of switch `index` out of the board by `millimetres`. */
   setPull(index: number, millimetres: number): void;
-  /** Move the whole of switch `index` sideways by `dx`, `dz` millimetres and turn it by `turn` radians (v4/pull.ts). */
-  setDrift(index: number, dx: number, dz: number, turn: number): void;
   /** Upload any changes made since the last call. Returns true if there were any. */
   commit(): boolean;
 }
@@ -57,21 +55,10 @@ export function createSwitches(lookName: SwitchLookName): Switches {
   const dip = new Float32Array(KEYS.length);
   /** How far down the stem is: never past the bottom of its travel. */
   const down = (index: number): number => Math.min(travel[index] + dip[index], SWITCH.totalTravel);
-  /** Switches moved sideways or turned: dx, dz, turn. Empty on a page that never does. */
-  const drifts = new Map<number, [number, number, number]>();
-  const NONE: [number, number, number] = [0, 0, 0];
-  const scale = new Matrix4();
-  /** The matrix for a part of switch `index` standing `y` up, squashed to `squash` of its height. */
-  const at = (index: number, y: number, squash = 1): Matrix4 => {
-    const key = KEYS[index];
-    const [dx, dz, turn] = drifts.get(index) ?? NONE;
-    if (turn !== 0) matrix.makeRotationY(turn);
-    else matrix.identity();
-    if (squash !== 1) matrix.multiply(scale.makeScale(1, squash, 1));
-    return matrix.setPosition(key.cx + dx, y, key.cz + dz);
-  };
   const placeSpring = (index: number): void => {
-    springs.setMatrixAt(index, at(index, pull[index] + SPRING_BASE, (SPRING_REST - down(index)) / SPRING_REST));
+    const key = KEYS[index];
+    matrix.makeScale(1, (SPRING_REST - down(index)) / SPRING_REST, 1).setPosition(key.cx, pull[index] + SPRING_BASE, key.cz);
+    springs.setMatrixAt(index, matrix);
   };
   for (const key of KEYS) {
     matrix.makeTranslation(key.cx, 0, key.cz);
@@ -89,11 +76,12 @@ export function createSwitches(lookName: SwitchLookName): Switches {
   let stemsMoved = false;
   let bodiesMoved = false;
   const place = (index: number, whole: boolean): void => {
-    stems.setMatrixAt(index, at(index, pull[index] - down(index)));
+    const key = KEYS[index];
+    stems.setMatrixAt(index, matrix.makeTranslation(key.cx, pull[index] - down(index), key.cz));
     placeSpring(index);
     stemsMoved = true;
     if (!whole) return;
-    at(index, pull[index]);
+    matrix.makeTranslation(key.cx, pull[index], key.cz);
     for (const mesh of fixed) mesh.setMatrixAt(index, matrix);
     bodiesMoved = true;
   };
@@ -113,14 +101,6 @@ export function createSwitches(lookName: SwitchLookName): Switches {
     setPull(index, millimetres) {
       if (pull[index] === millimetres) return;
       pull[index] = millimetres;
-      place(index, true);
-    },
-    setDrift(index, dx, dz, turn) {
-      if (dx === 0 && dz === 0 && turn === 0) {
-        if (!drifts.delete(index)) return;
-      } else {
-        drifts.set(index, [dx, dz, turn]);
-      }
       place(index, true);
     },
     commit() {

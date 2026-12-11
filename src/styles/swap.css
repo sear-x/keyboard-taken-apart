@@ -1,0 +1,179 @@
+/*
+ * "Every switch pulls out", the last screen, and the closing credit under it.
+ *
+ * One screen tall and not pinned: the page simply scrolls into it and ends, so it can never hold
+ * the scroll. The board is whole here and sits in the middle; the words are at the top, the
+ * credit at the bottom. Their opacity follows the scroll and is written from the scene
+ * (src/swap/section.ts).
+ */
+.swap {
+  padding: var(--gutter);
+}
+
+.swap h2 {
+  margin: 0 0 0.5rem;
+  max-width: 20ch;
+  font-size: clamp(1.25rem, 1rem + 1vw, 1.75rem);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.015em;
+}
+
+.swap-words > p + p {
+  margin-top: 0.5rem;
+}
+
+.swap-hint {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.swap-status {
+  margin-top: 0.75rem;
+  min-height: 3em;
+  font-size: 0.875rem;
+}
+
+.swap-button {
+  margin-top: 0.75rem;
+  min-height: 2.75rem;
+  padding: 0 1.1rem;
+  /* Filled: an outline with clear middle read as switched off (owner's testing after M4, item 11). */
+  border: 1.5px solid var(--ink);
+  border-radius: 0.5rem;
+  background: var(--ink);
+  color: var(--page);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+  transition:
+    transform 120ms cubic-bezier(0.23, 1, 0.32, 1),
+    opacity 150ms cubic-bezier(0.23, 1, 0.32, 1),
+    visibility 0s;
+}
+
+.swap-button:active {
+  transform: scale(0.97);
+}
+
+/*
+ * Before the section is reached there is nothing to pull: the button is not there to press. It
+ * goes and comes with the line above it, in the same 150 ms, not at a stroke beside a line that
+ * fades (animation review, D-139).
+ */
+.swap-button:disabled {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 150ms cubic-bezier(0.23, 1, 0.32, 1),
+    visibility 0s 150ms;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .swap-button:not(:disabled):hover {
+    opacity: 0.86;
+  }
+}
+
+/*
+ * The line that says what to do is shown only while doing it works. Whenever switches cannot be
+ * pulled (the section not yet reached, or the board above not yet closed) it is not there, like
+ * the button; the heading and the paragraph about sockets are true either way and stay.
+ */
+.swap-hint,
+.swap-status {
+  transition: opacity 150ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.swap:not([data-live]) .swap-hint,
+.swap:not([data-live]) .swap-status {
+  opacity: 0;
+}
+
+/* Without the picture there is nothing to press: the heading and the paragraph stand alone. */
+.swap-hint,
+.swap-button,
+.swap-status {
+  display: none;
+}
+
+[data-apart='live'] .swap-hint,
+[data-apart='live'] .swap-status {
+  display: block;
+}
+
+[data-apart='live'] .swap-button {
+  display: inline-block;
+}
+
+[data-apart='live'] .swap {
+  min-height: 100vh;
+  min-height: 100svh;
+  /* Room at the bottom for the credit, which lies over the end of this screen. */
+  padding-bottom: calc(var(--gutter) + var(--credit-space, 6rem));
+  /* The words sit over the canvas and must not take presses meant for the keys. */
+  pointer-events: none;
+}
+
+[data-apart='live'] .swap-words {
+  max-width: 30rem;
+  /* Until the scene says otherwise (it writes the opacity as the screen scrolls in). */
+  opacity: 0;
+}
+
+/* Only once the section has been reached: before that its words are still arriving, and must not block the keys under them. */
+[data-apart='live'] .swap[data-live] .swap-words > * {
+  pointer-events: auto;
+}
+
+/* The closing credit: small, plain, at the foot of the page. */
+.credit {
+  position: relative;
+  z-index: 1;
+  padding: 0 var(--gutter) calc(var(--gutter) * 0.6 + env(safe-area-inset-bottom, 0px));
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+
+.credit p {
+  max-width: 44rem;
+  color: var(--ink-soft);
+}
+
+.credit p + p {
+  margin-top: 0.35rem;
+}
+
+/* With the picture, the credit lies over the bottom of the last screen instead of after it, so the page ends on the board. */
+[data-apart='live'] .credit {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+}
+
+/* On a narrow screen the board needs the room: what happened is said to screen readers only (it can be seen), and the credit is set smaller. */
+@media (max-width: 47.99rem) {
+  [data-apart='live'] .swap-status {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    min-height: 0;
+    margin: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .credit {
+    font-size: 0.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .swap-button {
+    transition: none;
+  }
+}

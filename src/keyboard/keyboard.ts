@@ -23,8 +23,6 @@ export interface KeyboardOptions {
   brass: 'satin' | 'mirror';
   /** Which switch's colours the switches wear (switch-looks.ts). */
   switchLook: SwitchLookName;
-  /** The keycaps' plastic: today's, or the review page's softer one (materials.ts). */
-  capLook?: 'standard' | 'soft';
 }
 
 export interface Keyboard {
@@ -131,7 +129,7 @@ export async function createKeyboard(
   performance.mark('build:legends');
   await pause();
 
-  const capMaterial = createCapMaterial(capUniforms, options.capLook);
+  const capMaterial = createCapMaterial(capUniforms);
   const keycaps = createKeycaps(capMaterial, legends.cells, options.colours);
   board.add(keycaps.group);
 

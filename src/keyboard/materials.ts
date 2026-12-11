@@ -1,6 +1,5 @@
 import { Color, MeshStandardMaterial, type Texture } from 'three';
 import { addFill } from '../opening/fill';
-import { MeshPhysicalMaterial } from 'three';
 import { after, APPLY_OCCLUSION_GLSL, declare, GRAIN_GLSL, type EditableShader } from './shader-chunks';
 import { wellHalfExtents } from './shape';
 
@@ -11,21 +10,6 @@ import { wellHalfExtents } from './shape';
  */
 export const WELL_OPEN = {
   value: new Float32Array([0, wellHalfExtents().hx + 0.5, wellHalfExtents().hz + 0.5]),
-};
-
-/**
- * How every surface of the board is finished, as numbers the review stage can turn (M5a storyboard
- * v3, D-167 and after). The values here are the live page's, and nothing on the live page changes
- * them: metal's grain size (cells per millimetre), how much the grain varies the tone, and a scale
- * on each metal's own grain strength; how much foam's cells vary its tone; and the two lightness
- * edges between which a keycap's legend turns from pale to dark ink.
- */
-export const SURFACE = {
-  grainCells: { value: 3.5 },
-  grainTone: { value: 0.22 },
-  grainScale: { value: 1 },
-  foamTone: { value: 0.65 },
-  inkEdge: { value: new Float32Array([0.17, 0.24]) },
 };
 
 const WELL_SHUT = { value: new Float32Array([0, 0, 0]) };
@@ -84,9 +68,6 @@ export function createMetalMaterial(options: MetalOptions): MeshStandardMaterial
 
   material.onBeforeCompile = (shader: EditableShader) => {
     shader.uniforms.uGrain = { value: options.grain };
-    shader.uniforms.uKbGrainCells = SURFACE.grainCells;
-    shader.uniforms.uKbGrainTone = SURFACE.grainTone;
-    shader.uniforms.uKbGrainScale = SURFACE.grainScale;
     shader.uniforms.uMachined = { value: options.machined ?? 0 };
     // Whether the part carries painted-in shade is a number, not a different program: every
     // metal part then shares one program, and a browser that builds programs slowly (Firefox:
@@ -108,7 +89,7 @@ export function createMetalMaterial(options: MetalOptions): MeshStandardMaterial
     );
     shader.fragmentShader = declare(
       shader.fragmentShader,
-      `varying vec3 vKbPos; varying float vKbAo; uniform float uGrain; uniform float uKbGrainCells; uniform float uKbGrainTone; uniform float uKbGrainScale; uniform float uMachined; uniform vec3 uKbWell; uniform vec3 uKbTintTo; uniform vec4 uKbTintWave; float kbGrainValue; float kbLineFade; ${GRAIN_GLSL}`,
+      `varying vec3 vKbPos; varying float vKbAo; uniform float uGrain; uniform float uMachined; uniform vec3 uKbWell; uniform vec3 uKbTintTo; uniform vec4 uKbTintWave; float kbGrainValue; float kbLineFade; ${GRAIN_GLSL}`,
     );
     shader.fragmentShader = after(
       shader.fragmentShader,
@@ -117,10 +98,10 @@ export function createMetalMaterial(options: MetalOptions): MeshStandardMaterial
       diffuseColor.rgb = mix(diffuseColor.rgb, uKbTintTo, smoothstep(0.0, 1.0, (uKbTintWave.z - distance(vKbPos.xz, uKbTintWave.xy)) / uKbTintWave.w) * step(0.001, uKbTintWave.z));
       kbGrainValue = 0.5;
       if (uGrain > 0.0) {
-        normal = kbGrain(normal, vKbPos, uKbGrainCells, uGrain * uKbGrainScale, kbGrainValue);
+        normal = kbGrain(normal, vKbPos, 3.5, uGrain, kbGrainValue);
         // Bead blasting also leaves the surface very slightly uneven in tone, which is what lets a
         // face in shade still read as blasted metal and not as plastic (M2 review, finding 2).
-        diffuseColor.rgb *= 1.0 + (kbGrainValue - 0.5) * uKbGrainTone * uGrain;
+        diffuseColor.rgb *= 1.0 + (kbGrainValue - 0.5) * 0.22 * uGrain;
       }
       kbLineFade = 0.0;
       if (uMachined > 0.0) {
@@ -176,18 +157,12 @@ export function createCapUniforms(): CapUniforms {
  * Matte PBT keycap. Colour comes per key from the instance colour; the legend is dyed into the top
  * face from the atlas; the walls darken toward their base where neighbours block the light.
  */
-export function createCapMaterial(uniforms: CapUniforms, look: 'standard' | 'soft' = 'standard'): MeshStandardMaterial {
-  // `soft` (the review page, direction v5 §C 2): the same cap with a weaker, broader shine and a
-  // faint sheen at grazing angles, as moulded plastic has. Today's page uses `standard`.
-  const material =
-    look === 'soft'
-      ? new MeshPhysicalMaterial({ color: 0xffffff, metalness: 0, roughness: 0.55, specularIntensity: 0.5, sheen: 0.2, sheenRoughness: 0.7 })
-      : new MeshStandardMaterial({ color: 0xffffff, metalness: 0, roughness: 0.56 });
+export function createCapMaterial(uniforms: CapUniforms): MeshStandardMaterial {
+  const material = new MeshStandardMaterial({ color: 0xffffff, metalness: 0, roughness: 0.56 });
   material.name = 'keycap';
 
   material.onBeforeCompile = (shader: EditableShader) => {
     Object.assign(shader.uniforms, uniforms);
-    shader.uniforms.uKbInkEdge = SURFACE.inkEdge;
 
     shader.vertexShader = declare(
       shader.vertexShader,
@@ -232,7 +207,6 @@ export function createCapMaterial(uniforms: CapUniforms, look: 'standard' | 'sof
       uniform sampler2D uLegends;
       uniform vec3 uInk;
       uniform vec3 uInkLight;
-      uniform vec2 uKbInkEdge;
       float kbGrainValue;
       ${GRAIN_GLSL}
       `,
@@ -250,7 +224,7 @@ export function createCapMaterial(uniforms: CapUniforms, look: 'standard' | 'sof
       // Dark ink on a light cap, light ink on a dark one, decided from the cap's own colour, so
       // any colourway gets the right ink.
       float kbLightness = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722));
-      diffuseColor.rgb = mix(diffuseColor.rgb, mix(uInkLight, uInk, smoothstep(uKbInkEdge.x, uKbInkEdge.y, kbLightness)), kbInk);
+      diffuseColor.rgb = mix(diffuseColor.rgb, mix(uInkLight, uInk, smoothstep(0.17, 0.24, kbLightness)), kbInk);
       `,
     );
     shader.fragmentShader = after(
@@ -272,7 +246,7 @@ export function createCapMaterial(uniforms: CapUniforms, look: 'standard' | 'sof
     );
     addFill(shader, true);
   };
-  material.customProgramCacheKey = () => (look === 'soft' ? 'kb-cap-soft' : 'kb-cap');
+  material.customProgramCacheKey = () => 'kb-cap';
   return material;
 }
 
@@ -289,18 +263,14 @@ export interface FoamOptions {
 export function createFoamMaterial({ colour, cells, depth, name }: FoamOptions): MeshStandardMaterial {
   const material = new MeshStandardMaterial({ color: colour, metalness: 0, roughness: 1 });
   material.name = name;
-  // Held where the review stage can reach them (see SURFACE above).
-  const grain = { cells: { value: cells }, depth: { value: depth } };
-  material.userData.grain = grain;
   material.onBeforeCompile = (shader: EditableShader) => {
-    shader.uniforms.uKbCells = grain.cells;
-    shader.uniforms.uKbDepth = grain.depth;
-    shader.uniforms.uKbFoamTone = SURFACE.foamTone;
+    shader.uniforms.uKbCells = { value: cells };
+    shader.uniforms.uKbDepth = { value: depth };
     shader.vertexShader = declare(shader.vertexShader, 'varying vec3 vKbPos;');
     shader.vertexShader = after(shader.vertexShader, 'begin_vertex', 'vKbPos = position;');
     shader.fragmentShader = declare(
       shader.fragmentShader,
-      `varying vec3 vKbPos; uniform float uKbCells; uniform float uKbDepth; uniform float uKbFoamTone; float kbGrainValue; ${GRAIN_GLSL}`,
+      `varying vec3 vKbPos; uniform float uKbCells; uniform float uKbDepth; float kbGrainValue; ${GRAIN_GLSL}`,
     );
     shader.fragmentShader = after(
       shader.fragmentShader,
@@ -308,7 +278,7 @@ export function createFoamMaterial({ colour, cells, depth, name }: FoamOptions):
       // Coarse enough to still be seen at screen size, where a finer grain averaged out to a flat
       // slab that read as glass (M3 review, finding 8).
       `normal = kbGrain(normal, vKbPos, uKbCells, uKbDepth, kbGrainValue);
-      diffuseColor.rgb *= 1.0 + (kbGrainValue - 0.5) * uKbFoamTone * uKbDepth;`,
+      diffuseColor.rgb *= 1.0 + (kbGrainValue - 0.5) * 0.65 * uKbDepth;`,
     );
     addFill(shader);
   };

@@ -29,11 +29,6 @@ export interface Keycaps {
   move(index: number, what: CapMove, millimetres: number): void;
   /** How far down its travel the key is drawn as being, 0..1: it darkens with it. */
   setShade(index: number, amount: number): void;
-  /**
-   * Take key `index` off its upright place: tipped about its width by `tip` and turned by `turn`
-   * (radians), and moved `dx`, `dy`, `dz` millimetres. All zero puts it back (v4/pull.ts).
-   */
-  pose(index: number, tip: number, turn: number, dx: number, dy: number, dz: number): void;
   /** The key's colour, linear 0..1. */
   setColour(index: number, r: number, g: number, b: number): void;
   /** Upload any changes made since the last call. Returns true if a key moved. */
@@ -72,25 +67,7 @@ export function createKeycaps(
   const coloured = new Set<InstancedMesh>();
   const offsets = new Float32Array(KEYS.length * MOVES);
   const matrix = new Matrix4();
-  const turned = new Matrix4();
   const colour = new Color();
-  /** Keys taken off their upright place: tip, turn, dx, dy, dz. Empty on a page that never does. */
-  const poses = new Map<number, [number, number, number, number, number]>();
-  const place = (index: number): void => {
-    const slot = slots[index];
-    const key = KEYS[index];
-    const o = index * MOVES;
-    const y = STACK.capBottom - offsets[o] + offsets[o + 1] + offsets[o + 2] + offsets[o + 3] + offsets[o + 4];
-    const pose = poses.get(index);
-    if (pose) {
-      matrix.makeRotationY(pose[1]).multiply(turned.makeRotationX(pose[0]));
-      matrix.setPosition(key.cx + pose[2], y + pose[3], key.cz + pose[4]);
-    } else {
-      matrix.makeTranslation(key.cx, y, key.cz);
-    }
-    slot.mesh.setMatrixAt(slot.instance, matrix);
-    moved.add(slot.mesh);
-  };
 
   for (const [id, indices] of byShape) {
     const [profile, width, convex] = id.split(':').map(Number);
@@ -122,15 +99,12 @@ export function createKeycaps(
       const at = index * MOVES + what;
       if (offsets[at] === millimetres) return;
       offsets[at] = millimetres;
-      place(index);
-    },
-    pose(index, tip, turn, dx, dy, dz) {
-      if (tip === 0 && turn === 0 && dx === 0 && dy === 0 && dz === 0) {
-        if (!poses.delete(index)) return;
-      } else {
-        poses.set(index, [tip, turn, dx, dy, dz]);
-      }
-      place(index);
+      const slot = slots[index];
+      const key = KEYS[index];
+      const o = index * MOVES;
+      const y = STACK.capBottom - offsets[o] + offsets[o + 1] + offsets[o + 2] + offsets[o + 3] + offsets[o + 4];
+      slot.mesh.setMatrixAt(slot.instance, matrix.makeTranslation(key.cx, y, key.cz));
+      moved.add(slot.mesh);
     },
     setShade(index, amount) {
       const slot = slots[index];
