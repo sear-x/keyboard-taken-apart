@@ -1,0 +1,44 @@
+:root {
+  --backdrop: #0e0f11;
+  /* How many screens tall the page is. Set from the tuning panel. */
+  --screens: 3;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--backdrop);
+}
+
+#stage {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  opacity: 0;
+  transition: opacity 0.9s ease;
+}
+
+#stage.ready {
+  opacity: 1;
+}
+
+/* Darkens the corners a little, as a lens does, so the eye stays on the board. */
+.vignette {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 46%, transparent 42%, rgb(0 0 0 / 0.5) 100%);
+}
+
+#track {
+  position: relative;
+  height: calc(var(--screens) * 100vh);
+  height: calc(var(--screens) * 100svh);
+  pointer-events: none;
+}
