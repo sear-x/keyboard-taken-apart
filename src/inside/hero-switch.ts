@@ -107,6 +107,16 @@ export function createHeroSwitch(lookName: SwitchLookName): HeroSwitch {
   const bottom = part('bottom housing', bottomHousingShape(FINE), bottomMaterial, 3);
   const top = part('top housing', topHousingShape(FINE), topMaterial, 4);
   for (const mesh of [spring, stem, bottom, top]) mesh.frustumCulled = false;
+  // Each housing is first drawn unseen, as depth alone, after the parts inside it. Its colour then
+  // lands only on its nearest surface: as glass it is one clear skin over the works, never its own
+  // inside walls showing through its outside, and going from solid to glass is a plain fade.
+  const unseen = new MeshBasicMaterial({ colorWrite: false });
+  for (const housing of [bottom, top]) {
+    const depthOnly = new Mesh(housing.geometry, unseen);
+    depthOnly.renderOrder = 2.5;
+    depthOnly.frustumCulled = false;
+    housing.add(depthOnly);
+  }
   spring.frustumCulled = false;
 
   let apart = 0;
@@ -147,8 +157,6 @@ export function createHeroSwitch(lookName: SwitchLookName): HeroSwitch {
         [bottomMaterial, GLASS.bottom],
       ] as const) {
         material.opacity = 1 - (1 - clear) * amount;
-        // Solid, it hides what is behind it; glass does not.
-        material.depthWrite = amount < 0.02;
       }
     },
     setDepth(millimetres) {
