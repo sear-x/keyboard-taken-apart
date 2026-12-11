@@ -43,7 +43,7 @@ export const INSIDE = {
   rising: [0, 0.17],
   cameraIn: [0, 0.15],
   // It starts to come apart while still rising, soon after it has left the board.
-  apartOut: [0.07, 0.21],
+  apartOut: [0.035, 0.17],
   apartIn: [0.4, 0.5],
   capOn: [0.44, 0.52],
   glassOn: [0.42, 0.5],
@@ -234,7 +234,7 @@ export function createInsideSection({ keyboard, swap, switchLook, element, size,
       const pressView = INSIDE.pressView;
       const k = ease(p, INSIDE.turn);
       const frame = tall ? INSIDE.narrow : INSIDE.wide;
-      pose.yaw = mix(apartView.yaw + apartView.yawDrift * ramp(p, [0.1, 0.42]), pressView.yaw, k);
+      pose.yaw = mix(apartView.yaw + apartView.yawDrift * ramp(p, [0.035, 0.42]), pressView.yaw, k);
       pose.pitch = mix(apartView.pitch, pressView.pitch, k);
       pose.distance = mix(tall ? apartView.tall : apartView.distance, tall ? pressView.tall : pressView.distance, k);
       pose.shiftRight = frame.shiftRight;
