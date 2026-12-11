@@ -68,13 +68,16 @@ export const APART = {
     // no layer hides the one below. The lifts differ by more than 40 where two layers sit inside
     // each other when the board is whole: the caps reach 4.5 mm down over the switches, the
     // switches 8.3 mm down through the plate, the sockets 1.4 mm into the case foam's windows.
+    // Each layer sets off a little after the one above it and all arrive together. Setting off
+    // all at once, the first stretch showed seven sheets a few millimetres apart: a jumble. This
+    // way the top comes clear first and each sheet below leaves a stack that is still closed.
     { start: -0.06, end: 0.86, lift: 296 },
-    { start: -0.06, end: 0.86, lift: 251.5 },
-    { start: -0.06, end: 0.86, lift: 203.4 },
-    { start: -0.06, end: 0.86, lift: 163.4 },
-    { start: -0.06, end: 0.86, lift: 123.4 },
-    { start: -0.06, end: 0.86, lift: 83.4 },
-    { start: -0.06, end: 0.86, lift: 42 },
+    { start: 0.0, end: 0.86, lift: 251.5 },
+    { start: 0.06, end: 0.86, lift: 203.4 },
+    { start: 0.11, end: 0.86, lift: 163.4 },
+    { start: 0.16, end: 0.86, lift: 123.4 },
+    { start: 0.21, end: 0.86, lift: 83.4 },
+    { start: 0.26, end: 0.86, lift: 42 },
   ] as readonly LayerWindow[],
   /**
    * The keycaps do not leave as one slab: the back row goes first and each row toward the front

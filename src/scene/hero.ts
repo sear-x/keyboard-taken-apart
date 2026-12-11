@@ -9,6 +9,7 @@ import '../app/review';
 import type { Surface } from '../app/surface';
 import { createRecolour, RECOLOUR } from '../colour/recolour';
 import { fitWave, type RoomWave } from '../colour/room';
+import { createInsideSection, type InsideSection } from '../inside/section';
 import { createBoardPointer } from '../input/board-pointer';
 import type { KeyInput } from '../input/keys';
 import { COLOURWAYS, type Colourway } from '../keyboard/colourways';
@@ -191,6 +192,7 @@ export async function createHero(
   const sections: Section[] = [];
   let apart: ApartSection | null = null;
   let swap: SwapSection | null = null;
+  let inside: InsideSection | null = null;
   if (look.view === 'hero') {
     const apartElement = document.querySelector<HTMLElement>('.apart');
     if (apartElement) {
@@ -201,8 +203,14 @@ export async function createHero(
       const above = apart;
       swap = createSwapSection({ keyboard, rig, element: swapElement, whole: () => above.together, requestFrame });
     }
+    // The close-up of one switch follows the last board screen, and takes its key from it.
+    const insideElement = document.querySelector<HTMLElement>('.inside');
+    if (swap && insideElement) {
+      inside = createInsideSection({ keyboard, swap, switchLook: look.switch, element: insideElement, size: stage.size, requestFrame });
+    }
     if (apart) sections.push(apart);
     if (swap) sections.push(swap);
+    if (inside) sections.push(inside);
   }
   const stops: CameraStop[] = sections.flatMap((section) => section.stops);
 
@@ -222,7 +230,7 @@ export async function createHero(
   let solid = false;
   const pointer = createBoardPointer(
     (x, y) =>
-      lastView && solid && seated >= 1 ? pickKey(lastView, x, y, stage.size.width, stage.size.height, swap?.raised) : -1,
+      lastView && solid && seated >= 1 && !inside?.engaged ? pickKey(lastView, x, y, stage.size.width, stage.size.height, swap?.raised) : -1,
     requestFrame,
   );
 
@@ -367,10 +375,16 @@ export async function createHero(
       const swapping = swap?.live ?? false;
       const typed = keys.sample();
       const pointed = pointer.sample();
-      for (const index of typed.released) presses.release(index);
+      // In the close-up, any key presses the one switch being shown.
+      const close = inside?.engaged ?? false;
+      for (const index of typed.released) {
+        presses.release(index);
+        inside?.hold(index, false);
+      }
       for (const index of pointed.released) presses.release(index);
       for (const index of typed.pressed) {
-        if (swapping) swap!.toggle(index);
+        if (close) inside!.hold(index, true);
+        else if (swapping) swap!.toggle(index);
         else presses.press(index);
       }
       for (const index of pointed.clicked) {

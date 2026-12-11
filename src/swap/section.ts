@@ -91,6 +91,16 @@ export interface SwapSection extends Section {
   toggle(index: number): void;
   /** Keys standing above the board, with how far their caps and switches stand, for finding them under the pointer. */
   readonly raised: ReadonlyMap<number, Raised>;
+  /**
+   * The close-up further down the page takes one key over (inside/section.ts): the one pulled
+   * last, or the one the button would pull. Every other switch goes back. Returns the key and how
+   * its cap and switch stand, in millimetres.
+   */
+  take(): { index: number; cap: number; body: number; out: boolean };
+  /** The close-up hands that key back, as it stood. */
+  give(index: number, out: boolean, cap: number, body: number): void;
+  /** How far the page has gone on to the close-up, 0..1: this screen's words fade with it, and its keys stop pulling. */
+  setAway(amount: number): void;
 }
 
 export interface SwapOptions {
@@ -136,6 +146,7 @@ export function createSwapSection({ keyboard, rig, element, whole, requestFrame 
   let waiting = -1;
   let lastWords = -1;
   let moving = false;
+  let away = 0;
 
   const say = (): void => {
     if (button) {
@@ -220,17 +231,44 @@ export function createSwapSection({ keyboard, rig, element, whole, requestFrame 
       return live;
     },
     toggle,
+    take() {
+      const index = order.length > 0 ? order[order.length - 1] : lastOut;
+      const entry = pulled.get(index);
+      const taken = { index, cap: entry?.cap.position ?? 0, body: entry?.body.position ?? 0, out: entry?.out ?? false };
+      pulled.delete(index);
+      raised.delete(index);
+      if (taken.out) outCount -= 1;
+      const at = order.indexOf(index);
+      if (at >= 0) order.splice(at, 1);
+      putAllBack();
+      return taken;
+    },
+    give(index, out, cap, body) {
+      if (!out && cap <= 0 && body <= 0) return;
+      pulled.set(index, { out, since: SWAP.lag, cap: { position: cap, velocity: 0 }, body: { position: body, velocity: 0 } });
+      if (out) {
+        outCount += 1;
+        order.push(index);
+        lastOut = index;
+      }
+      say();
+      requestFrame();
+    },
+    setAway(amount) {
+      away = amount;
+    },
     step(_clock: Clock, free: boolean, aspect: number) {
       progress = free ? scroll.progress() : 0;
       const wasLive = live;
       // Live as soon as the section is reached, so its button and its line are there at once. The
       // board above follows the scroll on a spring and can still be closing for a moment after a
       // quick scroll; they used to wait for it, and seemed late. A switch asked for meanwhile waits.
-      live = progress >= SWAP.liveFrom;
+      live = progress >= SWAP.liveFrom && away <= 0;
       // Leaving the section puts every switch back: the board above must be whole to come apart.
       if (wasLive && !live) {
         waiting = -1;
-        if (outCount > 0) putAllBack();
+        // (Going on down the page, the close-up has already taken its key and sent the rest home.)
+        if (outCount > 0 && away <= 0) putAllBack();
       }
       if (live && waiting >= 0 && whole()) {
         const index = waiting;
@@ -324,7 +362,7 @@ export function createSwapSection({ keyboard, rig, element, whole, requestFrame 
       light.strength = KEY_SHADOW.intensity;
 
       if (words) {
-        const shown = Math.round(clamp01((progress - SWAP.words[0]) / (SWAP.words[1] - SWAP.words[0])) * 100) / 100;
+        const shown = Math.round(clamp01((progress - SWAP.words[0]) / (SWAP.words[1] - SWAP.words[0])) * (1 - away) * 100) / 100;
         if (shown !== lastWords) {
           words.style.opacity = String(shown);
           // Unseen, they must not take clicks meant for the keys under them.

@@ -80,34 +80,6 @@
       </section>
 
       <!--
-        One switch, cut open. Plain words first; the first script adds the drawing beside them
-        (src/switch/). Holding a key, or pressing on the drawing, pushes the stem down.
-      -->
-      <section class="inside" aria-labelledby="inside-title">
-        <div class="inside-words">
-          <p class="eyebrow">Under one key</p>
-          <h2 id="inside-title">One switch, <em>cut open.</em></h2>
-          <p>
-            Push down and the stem squeezes a spring. Part of the way, it lets go of a thin gold blade. The blade
-            snaps across, gold touches gold, and that touch is your letter. Let go, and the spring lifts it all back.
-          </p>
-          <ul class="inside-parts">
-            <li data-part="stem"><span><strong>Stem</strong> Your keycap sits on its cross. It only ever slides straight down.</span></li>
-            <li data-part="spring"><span><strong>Spring</strong> Pushes back. It is what gives a key its weight.</span></li>
-            <li data-part="contacts"><span><strong>Contacts</strong> Two slips of gold. Apart, nothing. Touching, a letter.</span></li>
-            <li data-part="top"><span><strong>Top</strong> The lid. It keeps the stem in and guides it.</span></li>
-            <li data-part="bottom"><span><strong>Bottom</strong> The cup that holds it all, and clips into the plate.</span></li>
-          </ul>
-          <p class="inside-hint">
-            <span class="for-keys">Hold any key, or press on the switch</span>
-            <span class="for-touch">Press on the switch and hold</span>
-          </p>
-          <p class="inside-status" role="status"></p>
-        </div>
-        <div class="inside-figure" hidden></div>
-      </section>
-
-      <!--
         Every switch pulls out. The last screen: the board is whole again, and pressing a key lifts
         that key's cap and switch out of it (src/swap/). Without the canvas it is a heading and a
         paragraph.
@@ -123,6 +95,49 @@
           </p>
           <button type="button" class="swap-button" disabled>Pull a switch out</button>
           <p class="swap-status" role="status"></p>
+        </div>
+      </section>
+
+      <!--
+        Inside one key. The page scrolls through this tall stretch while one switch rises off the
+        board, comes apart, turns to glass and is pressed, then goes back (src/inside/). Without
+        the canvas it is two headings, two paragraphs and a list.
+      -->
+      <section class="inside" aria-labelledby="inside-title">
+        <div class="inside-pin">
+          <div class="inside-step">
+            <p class="eyebrow">Inside one key</p>
+            <h2 id="inside-title">Six parts, <em>nothing else.</em></h2>
+            <p>Take one key off the board and its switch comes apart in the hand. Nothing in it is glued, and nothing needs power.</p>
+          </div>
+          <ol class="inside-parts">
+            <li><strong>Keycap</strong> The part your finger meets.</li>
+            <li><strong>Top</strong> The lid. It keeps the stem in and guides it.</li>
+            <li><strong>Stem</strong> The keycap sits on its cross. It only ever slides straight down.</li>
+            <li><strong>Spring</strong> Pushes back. It is what gives a key its weight.</li>
+            <li><strong>Contacts</strong> Two strips of metal. Apart, nothing. Touching, a letter.</li>
+            <li><strong>Bottom</strong> The cup that holds it all, and clips into the plate.</li>
+          </ol>
+          <div class="inside-step">
+            <p class="eyebrow">How it works</p>
+            <h2>Press, and <em>metal meets metal.</em></h2>
+            <p>The stem goes down and squeezes the spring. Part of the way, its legs let go of a springy strip. The strip leans in, touches the one beside it, and that touch is your letter.</p>
+            <p class="inside-typed" aria-hidden="true"></p>
+            <p class="inside-hint label for-keys">Keep scrolling, or hold any key to press it yourself</p>
+            <p class="inside-status visually-hidden" role="status"></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Back where the page began: the board whole, and its colours to choose from. -->
+      <section class="finale" aria-labelledby="finale-title">
+        <div class="finale-words">
+          <p class="eyebrow">And back</p>
+          <h2 id="finale-title">One under <em>every key.</em></h2>
+          <p>Every letter you have ever typed began as two strips of metal touching.</p>
+        </div>
+        <div class="finale-foot">
+          <div class="colours" hidden></div>
         </div>
       </section>
     </main>

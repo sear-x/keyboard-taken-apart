@@ -22,6 +22,8 @@ export interface Switches {
   setDip(index: number, millimetres: number): void;
   /** Lift the whole of switch `index` out of the board by `millimetres`. */
   setPull(index: number, millimetres: number): void;
+  /** Leave switch `index` undrawn (another model is standing in for it), or draw it again. */
+  setHidden(index: number, hidden: boolean): void;
   /** How covered the switches are by their keycaps, 1 (caps seated) to 0 (caps lifted clear). */
   setCover(amount: number): void;
   /** Upload any changes made since the last call. Returns true if there were any. */
@@ -97,8 +99,16 @@ export function createSwitches(lookName: SwitchLookName): Switches {
 
   let stemsMoved = false;
   let bodiesMoved = false;
+  const hidden = new Set<number>();
   const place = (index: number, whole: boolean): void => {
     const key = KEYS[index];
+    if (hidden.has(index)) {
+      // Shrunk to nothing where it stands: an instance cannot simply be switched off.
+      matrix.makeScale(0, 0, 0).setPosition(key.cx, 0, key.cz);
+      for (const mesh of all) mesh.setMatrixAt(index, matrix);
+      stemsMoved = bodiesMoved = true;
+      return;
+    }
     stems.setMatrixAt(index, matrix.makeTranslation(key.cx, pull[index] - down(index), key.cz));
     placeSpring(index);
     stemsMoved = true;
@@ -125,6 +135,12 @@ export function createSwitches(lookName: SwitchLookName): Switches {
       pull[index] = millimetres;
       place(index, true);
       shade(index);
+    },
+    setHidden(index, hide) {
+      if (hidden.has(index) === hide) return;
+      if (hide) hidden.add(index);
+      else hidden.delete(index);
+      place(index, true);
     },
     setCover(amount) {
       const rounded = Math.round(amount * 50) / 50;

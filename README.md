@@ -6,8 +6,9 @@
 - the opening drawing that fills into the board;
 - the first screen, with typing and the colourway picker;
 - the scroll section where the board comes apart into its eight layers;
-- "One switch, cut open": a drawing of one switch with a quarter cut away, which works when a key is held or the drawing is pressed;
-- the last screen, where the board is whole again and any key's cap and switch can be pulled out and put back.
+- the board whole again, where any key's cap and switch can be pulled out and put back;
+- "Inside one key": scrolling on, one switch rises off the board, comes apart into six named parts, turns to glass and is pressed, then goes back;
+- the closing screen: the board as the page began, with the colour choices again.
 
 **The look (current choices):**
 - A room with one pool of light under the board, and a fine grain over it.
@@ -20,7 +21,7 @@
 - In the pull-apart, each caption has a thin line that runs to its own layer and ends in a dot on it.
 - Three typefaces: Instrument Serif for the big lines (its italic, in the accent colour, for the turn of each phrase), Geist for sentences and keycap legends, Geist Mono for small spaced labels and controls.
 - Words are for ordinary visitors: no figures, units or part codes.
-- The small print is in a "Credits" panel with its own surface, opened by a button on the last screen, so it never lies on the board.
+- The small print is in a "Credits" panel with its own surface, opened by a button on the closing screen, so it never lies on the board.
 
 **Choices that hold everywhere:**
 - Space never scrolls the page: the keyboard is always on screen, so Space is always its space bar.
@@ -30,15 +31,15 @@
 
 **Tuning the framing.** Where the board sits on the first and last screens is one set of numbers (`FRAMING` in `src/scene/view.ts`). `npm run dev` shows a folded "Framing" slider panel in the corner to change them while watching; the real site never loads it.
 
-**The switch close-up (current choices):**
-- It is the one dark sheet on the page, in the room's own ink, so the switch's colours stand out; everything else stays paper.
-- The switch is the owner's Periwinkle one, standing in a piece of plate over a piece of circuit board with its socket, on a small stand. A lamp on the stand is wired to the socket and lights when the two gold contacts touch: that is the "letter sent".
-- Hold any key, or press and hold on the drawing, to push the stem down. Left alone for a few seconds it presses itself. With "reduce motion" it only shows up or down.
-- No numbers or readouts. A screen reader is told in words when the contacts meet and part.
-- It is a drawing, not 3D, so it shows even where the board cannot be drawn.
-- Built with the anatomy skill (`.claude/skills/anatomy`). `src/switch/iso-kit.ts` is the skill's drawing kit copied in unchanged; the sizes are in `src/switch/model.ts`, the drawing in `figure.ts`, the motion in `live.ts`. Timing is the `MOTION` block at the top of `live.ts`.
-- Left out of the skill on purpose: its readout card, its print sheets and its screenshot scripts.
-
+**Inside one key (current choices):**
+- It follows the key pulled last on the screen above; if none was pulled, it takes G. Every other pulled switch goes home first.
+- It is the board's own 3D switch, not a drawing: the first attempt (a cut-away drawing on a dark card) read as a diagram and was removed.
+- The switch is modelled on the owner's Kailh Periwinkle, a smooth (linear) switch: a cup with a centre post, a sloped lid, a stem with a cross and two legs, a coil spring, and two gold strips, one fixed and one springy. The legs hold the springy strip back; pressing lets it lean in and touch.
+- Apart, the six parts sit evenly spaced, each name level with its part on one shared line to the left. On a phone only the names show.
+- For the press the two housings turn to glass. A light shows where the strips touch, and the key's own letter is typed on the page each time they meet. Scrolling presses it; holding any key presses it too.
+- No numbers anywhere. A screen reader is told in words when the contacts meet and part.
+- All the timing and both camera positions are the `INSIDE` block at the top of `src/inside/section.ts`; how far each part moves apart is `APART_OFFSETS` in `src/inside/hero-switch.ts`. These numbers were set from stills and are not yet on the slider panel.
+- In the pull-apart the layers now leave one after another (top first) and arrive together, and a caption waits until its layer has room, so the start of the opening is not a jumble. All captions share one line and one level angle.
 **How to see it:** double-click `preview.bat`.
 
 **Old notes in comments.** Some code comments still mention the old project's notes (`DECISIONS.md`, "M2 review" and so on). Those files are not here; ignore the references.

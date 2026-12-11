@@ -26,7 +26,6 @@ import { readLook } from './look/variants';
 import { createDirector } from './opening/director';
 import type { Hero } from './scene/hero';
 import { fadeFirstScreen } from './scroll/first-screen';
-import { mountSwitch } from './switch/section';
 
 /**
  * The first script. It is small on purpose: it puts the opening's line drawing on screen with a
@@ -44,10 +43,6 @@ function start(): void {
   const canvas = document.querySelector<HTMLCanvasElement>('#stage');
   if (!canvas) return;
   const root = document.documentElement;
-
-  // The switch close-up is a drawing, not 3D: it is there whether or not the board can be drawn.
-  const stopSwitch = mountSwitch();
-  if (stopSwitch) window.addEventListener('pagehide', (event) => !event.persisted && stopSwitch());
 
   const look = readLook();
   root.dataset.page = look.page;
@@ -105,15 +100,19 @@ function start(): void {
   const backdrop = document.querySelector<HTMLElement>('.backdrop');
   const room = backdrop ? createRoom(backdrop, colourway) : null;
   if (room) undo.push(() => room.dispose());
-  const pickerHost = document.querySelector<HTMLElement>('.colours');
-  if (pickerHost && look.view === 'hero') {
-    const picker = createPicker(pickerHost, colourway, (name, x, y) => {
-      colourway = name;
-      const wave = hero?.setColourway(name, x, y, true) ?? null;
-      if (room) room.set(name, x, y, wave);
-      else root.dataset.colourway = name;
-    });
-    undo.push(() => picker.dispose());
+  // The choices are offered twice: on the first screen, and again on the last, where the page
+  // comes back to the board as it began. Choosing in one shows in the other.
+  if (look.view === 'hero') {
+    const pickers = [...document.querySelectorAll<HTMLElement>('.colours')].map((host, place) =>
+      createPicker(host, colourway, `colourway-${place}`, (name, x, y) => {
+        colourway = name;
+        for (const other of pickers) other.show(name);
+        const wave = hero?.setColourway(name, x, y, true) ?? null;
+        if (room) room.set(name, x, y, wave);
+        else root.dataset.colourway = name;
+      }),
+    );
+    undo.push(() => pickers.forEach((picker) => picker.dispose()));
   }
 
   // Frame timing is recorded only where something reads it: review builds, and the speed
@@ -171,7 +170,7 @@ function start(): void {
     // pull apart or change colour, so those parts of the page go back to plain text.
     delete root.dataset.apart;
     root.dataset.opening = 'off';
-    document.querySelector('.colours')?.setAttribute('hidden', '');
+    for (const picker of document.querySelectorAll('.colours')) picker.setAttribute('hidden', '');
     console.error('The 3D board could not be built.', error);
   });
 

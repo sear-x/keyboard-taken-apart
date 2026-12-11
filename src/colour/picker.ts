@@ -9,6 +9,9 @@ import { COLOURWAYS, COLOURWAY_NAMES, type Colourway } from '../keyboard/colourw
  * the board now looks like. Part of the first script: no three.js here.
  */
 export interface Picker {
+  /** Show 
+ame as the one chosen (it was chosen somewhere else on the page). */
+  show(name: Colourway): void;
   dispose(): void;
 }
 
@@ -18,7 +21,7 @@ const hex = (colour: number): string => `#${colour.toString(16).padStart(6, '0')
  * Fill `host` with the choices. `onChoose` is called with the colourway and the middle of its
  * swatch on screen, in CSS pixels: the change on the board spreads from there.
  */
-export function createPicker(host: HTMLElement, initial: Colourway, onChoose: (name: Colourway, x: number, y: number) => void): Picker {
+export function createPicker(host: HTMLElement, initial: Colourway, radioName: string, onChoose: (name: Colourway, x: number, y: number) => void): Picker {
   const group = document.createElement('fieldset');
   group.className = 'colours';
   const title = document.createElement('legend');
@@ -40,7 +43,7 @@ export function createPicker(host: HTMLElement, initial: Colourway, onChoose: (n
     choice.title = way.label;
     const input = document.createElement('input');
     input.type = 'radio';
-    input.name = 'colourway';
+    input.name = radioName;
     input.value = key;
     input.checked = key === initial;
     input.setAttribute('aria-label', way.label);
@@ -70,6 +73,10 @@ export function createPicker(host: HTMLElement, initial: Colourway, onChoose: (n
 
   host.replaceWith(group);
   return {
+    show(key) {
+      for (const input of list.querySelectorAll<HTMLInputElement>('input')) input.checked = input.value === key;
+      name.textContent = COLOURWAYS[key].label;
+    },
     dispose() {
       group.removeEventListener('change', onChange);
     },

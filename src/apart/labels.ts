@@ -41,8 +41,9 @@ const GAP = 22;
  * from the same two numbers.
  */
 const LEAD = { fromX: 6, fromY: 7 } as const;
-/** Smallest space between two lines' boxes, so they never overlap. */
-const BETWEEN = 10;
+/** Smallest space between two lines' boxes, so they never overlap; a line fades in over the last `FIT_FADE` pixels of the room it needs. */
+const BETWEEN = 4;
+const FIT_FADE = 14;
 /**
  * The column of eight lines runs beside the stack, which takes up about this share of the screen's
  * height. A column taller than that would run off the bottom of the pinned screen, where it cannot
@@ -170,14 +171,14 @@ export function createLabels(list: HTMLElement, heading: HTMLElement | null, onC
         endY[i] = ys[i];
       }
       if (!stacked) {
+        // One column: every line ends at the same place, just left of the leftmost layer, with
+        // its name level with its own layer. So every leader is level too, none crosses another,
+        // and the lines are as evenly spaced as the layers are.
+        let column = Infinity;
+        for (let i = 0; i < LINE_COUNT; i += 1) column = Math.min(column, xs[i]);
         for (let i = 0; i < LINE_COUNT; i += 1) {
-          xs[i] -= GAP;
-          ys[i] -= heights[i] / 2;
-        }
-        // Keep the lines from overlapping while the layers are still close: each is pushed down
-        // only as far as it must be to clear the one above.
-        for (let i = 1; i < LINE_COUNT; i += 1) {
-          ys[i] = Math.max(ys[i], ys[i - 1] + heights[i - 1] + BETWEEN);
+          xs[i] = column - GAP;
+          ys[i] -= LEAD.fromY;
         }
       }
 
@@ -186,7 +187,14 @@ export function createLabels(list: HTMLElement, heading: HTMLElement | null, onC
         // camera is still close there is not that much room: the line waits, and arrives as the
         // room does, instead of showing with its first words cut off by the edge of the screen
         // (M4 round, item 11).
-        const room = stacked ? 1 : clamp01((xs[i] - widths[i] - gutter * ROOM_SHARE) / ROOM_FADE + 1);
+        let room = stacked ? 1 : clamp01((xs[i] - widths[i] - gutter * ROOM_SHARE) / ROOM_FADE + 1);
+        if (!stacked) {
+          // A line is never moved out of the way of another. It waits until the layers either
+          // side of its own have opened far enough for it to fit, and then it is simply there.
+          const above = i > 0 ? ys[i] - ys[i - 1] - heights[i - 1] : Infinity;
+          const below = i < LINE_COUNT - 1 ? ys[i + 1] - ys[i] - heights[i] : Infinity;
+          room *= clamp01((Math.min(above, below) - BETWEEN) / FIT_FADE + 1);
+        }
         // Stacked, the mark sits at the end of its layer. When that end is off the screen there is
         // nothing for it to point at, and it is not shown (M4 round, item 10).
         const markOn = stacked && xs[i] - MARK_GAP - MARK_WIDTH >= 2 && xs[i] < width;
