@@ -71,8 +71,8 @@
 
 [data-apart='live'] .inside {
   /* The first most-of-a-screen of it is a wait: the board stays as it is, so a switch can be pulled. */
-  height: 585vh;
-  height: 585svh;
+  height: 545vh;
+  height: 545svh;
   padding: 0;
   pointer-events: none;
 }

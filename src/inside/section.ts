@@ -76,7 +76,7 @@ export const INSIDE = {
   seatedDark: 0.86,
   darkBelow: 9,
   /** Where the journey begins: this share of a screen before the stretch reaches the top of the window. */
-  startsAt: 0.15,
+  startsAt: 0.55,
   /** How many typed letters stay on the page. */
   letters: 14,
 } as const;
@@ -194,7 +194,9 @@ export function createInsideSection({ keyboard, swap, switchLook, element, size,
       // Back up to the board screen: the key is handed back as it was found.
       keyboard.keycaps.move(index, CapMove.Pull, from.cap);
       keyboard.switches.setPull(index, from.body);
-      swap.give(index, from.out, from.cap, from.body);
+      // ...but on its way home: back on the board screen it settles into its place by itself, and
+      // is not left standing out of the board.
+      swap.give(index, false, from.cap, from.body);
     } else {
       keyboard.keycaps.move(index, CapMove.Pull, 0);
       keyboard.switches.setPull(index, 0);

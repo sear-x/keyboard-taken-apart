@@ -253,6 +253,7 @@ export function createSwapSection({ keyboard, rig, element, whole, requestFrame 
         order.push(index);
         lastOut = index;
       }
+      announce(index, out);
       say();
       requestFrame();
     },
