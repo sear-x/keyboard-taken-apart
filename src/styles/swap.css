@@ -49,16 +49,26 @@
   touch-action: manipulation;
   -webkit-user-select: none;
   user-select: none;
-  transition: transform 120ms var(--ease);
+  transition:
+    transform 120ms var(--ease),
+    opacity 150ms var(--ease),
+    visibility 0s;
 }
 
 .swap-button:active {
   transform: scale(0.97);
 }
 
-/* Before the section is reached there is nothing to pull: the button is not there to press. */
+/*
+ * Before the section is reached there is nothing to pull: the button is not there to press. It
+ * goes and comes with the line above it, in the same time, not at a stroke beside a line that fades.
+ */
 .swap-button:disabled {
+  opacity: 0;
   visibility: hidden;
+  transition:
+    opacity 150ms var(--ease),
+    visibility 0s 150ms;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -72,27 +82,26 @@
 }
 
 /*
- * How the words arrive: line by line, each rising a little into place as it fades in, one after
- * another down the block. --arrive (0 to 1) follows the scroll and is written by swap/section.ts;
- * each line takes its share of it from its place in the block (--row), so the lines overlap and
- * the last is in at --arrive 1. Leaving, the same in reverse. No timed fades anywhere.
+ * The line that says what to do is shown only while doing it works. Whenever switches cannot be
+ * pulled (the section not yet reached, or the board above not yet closed) it is not there, like
+ * the button; the heading and the paragraph about sockets are true either way and stay.
  */
-[data-apart='live'] .swap-words > * {
-  --shown: clamp(0, (var(--arrive, 1) * 7 - var(--row, 0)) / 2, 1);
-  opacity: var(--shown);
-  translate: 0 calc((1 - var(--shown)) * 0.9rem);
+.swap-hint,
+.swap-status {
+  transition: opacity 150ms var(--ease);
 }
 
-[data-apart='live'] .swap-words > :nth-child(2) { --row: 1; }
-[data-apart='live'] .swap-words > :nth-child(3) { --row: 2; }
-[data-apart='live'] .swap-words > :nth-child(4) { --row: 3; }
-[data-apart='live'] .swap-words > :nth-child(5) { --row: 4; }
-[data-apart='live'] .swap-words > :nth-child(6) { --row: 5; }
+.swap:not([data-live]) .swap-hint,
+.swap:not([data-live]) .swap-status {
+  opacity: 0;
+}
 
-@media (prefers-reduced-motion: reduce) {
-  [data-apart='live'] .swap-words > * {
-    translate: none;
-  }
+/* While shown, their opacity follows the scroll (--controls, written by swap/section.ts): no timed fade. */
+.swap[data-live] .swap-hint,
+.swap[data-live] .swap-status,
+.swap[data-live] .swap-button:not(:disabled) {
+  opacity: var(--controls, 1);
+  transition: transform 150ms var(--ease);
 }
 
 /* Without the picture there is nothing to press: the heading and the paragraph stand alone. */
