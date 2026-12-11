@@ -107,7 +107,7 @@ export function createDirector({ surface, look, ink, onFilling, onFilled }: Dire
   const calm = prefersReducedMotion();
   /** The drawing is uncovered by a clip, not drawn by the pen (see above). */
   const byClip = !turnEarly && playing && !calm;
-  const UNCOVER = { start: 0.12, seconds: 0.9, finish: 0.08, slant: 5 };
+  const UNCOVER = { start: 0.1, seconds: 0.75, finish: 0.08, slant: 5 };
   const clip = (): void => {
     if (uncovered >= 1) {
       canvas.style.clipPath = '';

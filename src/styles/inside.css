@@ -189,3 +189,10 @@
     justify-content: flex-start;
   }
 }
+
+/* On a wide window the Credits button is at the left, so the colour choices drop into the corner, clear of the board. */
+@media (min-width: 48rem) {
+  [data-apart='live'] .finale {
+    padding-bottom: calc(var(--gutter) * 0.55 + env(safe-area-inset-bottom, 0px));
+  }
+}

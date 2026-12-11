@@ -55,7 +55,7 @@ export interface OpeningState {
 }
 
 export const OPENING = {
-  drawSeconds: 0.9,
+  drawSeconds: 0.75,
   /**
    * Where the pen already is on the very first frame. Nobody sees a frame before the first, so
    * this costs nothing in motion, and it means the first frame shows the start of a drawing (the
@@ -67,8 +67,8 @@ export const OPENING = {
    * pen is about 80% across by then, on the slow end of its curve: by eye it has nearly finished,
    * so anything that waited for its true end would read as a second gesture (M2 review, finding 5).
    */
-  followSeconds: 0.5,
-  fillSeconds: 0.8,
+  followSeconds: 0.42,
+  fillSeconds: 0.67,
   fillBand: 0.3,
   /** With "reduce motion": the complete drawing shows for at least this long, then cross-fades. */
   calmHoldSeconds: 0.25,

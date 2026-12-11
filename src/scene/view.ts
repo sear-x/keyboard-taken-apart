@@ -102,7 +102,7 @@ export function poseFor(view: ViewName, aspect: number, subject: Subject): Pose 
       return isPortrait(aspect)
         ? // Between the title at the top and the line and colour choices at the bottom.
           { yaw: 80, pitch: 52, target: [0, 16, 0], distance: 'fit', ...FRAMING.first.tall }
-        : { yaw: 10, pitch: 36, target: [0, 16, 0], distance: 'fit', ...FRAMING.first.wide };
+        : { yaw: 7, pitch: 36, target: [0, 16, 0], distance: 'fit', ...FRAMING.first.wide };
   }
 }
 
