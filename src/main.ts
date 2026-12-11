@@ -215,4 +215,8 @@ async function loadBoardCode(): Promise<typeof import('./scene/hero')> {
   }
 }
 
+// A reload begins at the beginning: the page is one story told by scrolling, and coming back in
+// half-way down (where the browser would put it) starts it in the middle.
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+window.scrollTo(0, 0);
 start();
