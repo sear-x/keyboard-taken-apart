@@ -30,6 +30,8 @@ const CLOSE_SHARE = 0.7;
  */
 export interface EnterScroll {
   progress(): number;
+  /** Pixels of scrolling left before the section has fully arrived. */
+  remaining(): number;
   dispose(): void;
 }
 
@@ -51,6 +53,7 @@ export function createEnterScroll(section: HTMLElement, onActivity: () => void):
   measure();
   return {
     progress: () => Math.min(Math.max((window.scrollY - start) / length, 0), 1),
+    remaining: () => Math.min(Math.max(start + length - window.scrollY, 0), length),
     dispose() {
       observer.disconnect();
       window.removeEventListener('scroll', onActivity);

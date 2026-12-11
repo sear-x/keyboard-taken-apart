@@ -44,15 +44,25 @@ export const SWAP = {
   // swung the whole board when a key near an edge was clicked; the view here already has room
   // above the board for the parts that stand out of it (owner's testing after M4, item 10).
   /**
-   * Switches pull out once the section has been reached: this far into view (0..1), which is when
-   * its words have fully arrived and just after the board above has closed (that takes the first
-   * 0.7). Before that a key only presses. It was 0.85, which left a visitor a little short of the
+   * Switches pull out once the section has been reached: this far into view (0..1), just after
+   * the board above has closed (that takes the first 0.7). Before that a key only presses. It was 0.85, which left a visitor a little short of the
    * bottom reading "press a key" over a board that would not answer (owner's testing; D-137).
    */
   liveFrom: 0.75,
-  /** The words arrive over this part of the section's entry. */
-  wordsFrom: 0.55,
-  wordsTo: 0.75,
+  /**
+   * Scrolling back up, every pulled part is home by here, however fast the page moves: this is
+   * where the board above starts to come apart (CLOSE_SHARE in scroll/progress.ts). Between
+   * `liveFrom` and here the page itself pushes the parts down; the springs alone could be
+   * outrun, and left a keycap hanging over the opening board.
+   */
+  homeBy: 0.7,
+  /**
+   * The words fade in over the last this many pixels of the scroll, so they appear where they
+   * come to rest: above and beside the board. They ride up the screen with the page, and when
+   * they showed earlier (from 0.55 of the way in) they crossed the board on the way, most of all
+   * in a narrow window.
+   */
+  wordsOver: 64,
   /**
    * How many switches can be out at once. Pulling one more puts the oldest back. Three is enough
    * to show that any key will do, and few enough that the board stays readable and each lifted
@@ -120,6 +130,8 @@ export function createSwapSection({ keyboard, rig, element, whole, requestFrame 
   const pose: Pose = { ...swapPose(1), target: [0, 0, 0] };
 
   let progress = 0;
+  /** Pixels of scrolling left before the section has fully arrived. */
+  let wordsLeft = Infinity;
   let live = false;
   let lastWords = -1;
   let moving = false;
@@ -204,6 +216,7 @@ export function createSwapSection({ keyboard, rig, element, whole, requestFrame 
     toggle,
     step(_clock: Clock, free: boolean, aspect: number) {
       progress = free ? scroll.progress() : 0;
+      wordsLeft = free ? scroll.remaining() : Infinity;
       const wasLive = live;
       live = progress >= SWAP.liveFrom && whole();
       // Leaving the section puts every switch back: the board above must be whole to come apart.
@@ -212,9 +225,6 @@ export function createSwapSection({ keyboard, rig, element, whole, requestFrame 
         if (button) button.disabled = !live;
         // Until then its words do not take clicks meant for the keys under them (swap.css).
         element.toggleAttribute('data-live', live);
-        // Read by the key input: here Space belongs to the board, not to scrolling (input/keys.ts).
-        if (live) document.documentElement.dataset.swap = 'live';
-        else delete document.documentElement.dataset.swap;
       }
 
       const base = swapPose(aspect);
@@ -233,6 +243,8 @@ export function createSwapSection({ keyboard, rig, element, whole, requestFrame 
       const calm = prefersReducedMotion();
       let top = 0;
       let changed = false;
+      // How much of its height a pulled part may keep at this point of the scroll (see SWAP.homeBy).
+      const room = whole() ? clamp01((progress - SWAP.homeBy) / (SWAP.liveFrom - SWAP.homeBy)) : 0;
       for (const [index, entry] of pulled) {
         entry.since += clock.delta;
         const late = calm || entry.since >= SWAP.lag;
@@ -246,6 +258,18 @@ export function createSwapSection({ keyboard, rig, element, whole, requestFrame 
         // (A cap still seated when its key is pressed twice quickly has nothing to carry on with.)
         if (entry.out || late || capBefore > 0) stepSpring(entry.cap, capTarget, spring, clock.delta);
         stepSpring(entry.body, bodyTarget, spring, clock.delta);
+        if (room < 1) {
+          const capMost = SWAP.capPull * room;
+          const bodyMost = SWAP.switchPull * room;
+          if (entry.cap.position > capMost) {
+            entry.cap.position = capMost;
+            entry.cap.velocity = Math.min(entry.cap.velocity, 0);
+          }
+          if (entry.body.position > bodyMost) {
+            entry.body.position = bodyMost;
+            entry.body.velocity = Math.min(entry.body.velocity, 0);
+          }
+        }
         // A part cannot go below its seat.
         for (const part of [entry.cap, entry.body]) {
           if (part.position < 0) {
@@ -284,9 +308,11 @@ export function createSwapSection({ keyboard, rig, element, whole, requestFrame 
       light.strength = KEY_SHADOW.intensity;
 
       if (words) {
-        const shown = Math.round(clamp01((progress - SWAP.wordsFrom) / (SWAP.wordsTo - SWAP.wordsFrom)) * 100) / 100;
+        const shown = Math.round(clamp01(1 - wordsLeft / SWAP.wordsOver) * 100) / 100;
         if (shown !== lastWords) {
           words.style.opacity = String(shown);
+          // Unseen, they must not take clicks meant for the keys under them.
+          words.style.visibility = shown > 0 ? '' : 'hidden';
           lastWords = shown;
         }
       }
@@ -298,8 +324,7 @@ export function createSwapSection({ keyboard, rig, element, whole, requestFrame 
       document.documentElement.style.removeProperty('--credit-space');
       button?.removeEventListener('click', onButton);
       light.share = 0;
-      delete document.documentElement.dataset.swap;
-      if (words) words.style.opacity = '';
+      if (words) words.style.opacity = words.style.visibility = '';
     },
   };
 }

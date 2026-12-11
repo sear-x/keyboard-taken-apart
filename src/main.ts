@@ -70,14 +70,9 @@ function start(): void {
   let wake = () => {};
   // In capture the script steps every frame itself, so a key event must not draw one of its own.
   // Space is kept from scrolling only once the board is showing and can answer it.
-  const keys = createKeyInput(
-    () => {
-      if (!capture) wake();
-    },
-    boardShowing,
-    // On the last screen every key pulls its switch, the space bar's included (set by swap/section.ts).
-    () => root.dataset.swap === 'live',
-  );
+  const keys = createKeyInput(() => {
+    if (!capture) wake();
+  }, boardShowing);
   undo.push(() => keys.dispose());
 
   const director = createDirector({

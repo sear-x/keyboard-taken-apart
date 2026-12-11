@@ -5,7 +5,13 @@
 **What is on the page now:**
 - the opening drawing that fills into the board;
 - the first screen, with typing and the colourway picker;
-- the scroll section where the board comes apart into its eight layers.
+- the scroll section where the board comes apart into its eight layers;
+- the last screen, where the board is whole again and any key's cap and switch can be pulled out and put back.
+
+**Choices that hold everywhere:**
+- Space never scrolls the page: the keyboard is always on screen, so Space is always its space bar.
+- Scrolling up from the last screen puts every pulled switch back before the board starts to come apart.
+- The last screen's words appear only as they reach their resting place, so they never pass over the board.
 
 **What's next:** the owner decides, after using it live.
 

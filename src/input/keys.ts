@@ -5,11 +5,10 @@ import { spaceIsForTheBoard } from './space';
 /**
  * Real key presses, collected between frames and handed over once per frame.
  *
- * One key is ever cancelled, in one place: Space, while the first screen (the board at rest) is in
- * view, and on the last screen, where every key pulls its switch out. There the page says to type,
- * and a space that threw the page a screen down in the middle of a typed sentence broke that promise. Everywhere else Space scrolls as normal, and the
- * wheel, touch, the arrows, Page Down and End always scroll; Tab always moves focus
- * (DECISIONS.md D-028 and D-089). Keys are matched by physical position, so any language layout works.
+ * One key is ever cancelled, in one place: Space, once the board is showing. The keyboard is on
+ * screen the whole way down the page and the page says to type, so a space must never throw the
+ * page a screen down (input/space.ts). The wheel, touch, the arrows, Page Down and End always
+ * scroll; Tab always moves focus. Keys are matched by physical position, so any language layout works.
  */
 export type { KeyFrame };
 
@@ -28,11 +27,7 @@ function inControl(target: EventTarget | null): boolean {
   return target.closest('a, button, input, select, textarea, summary, [contenteditable], [tabindex]') !== null;
 }
 
-export function createKeyInput(
-  onActivity: () => void,
-  live: () => boolean = () => true,
-  everyKey: () => boolean = () => false,
-): KeyInput {
+export function createKeyInput(onActivity: () => void, live: () => boolean = () => true): KeyInput {
   const queue = new KeyQueue();
   const changed = (did: boolean) => {
     if (did) onActivity();
@@ -42,13 +37,7 @@ export function createKeyInput(
     if (
       event.code === 'Space' &&
       live() &&
-      spaceIsForTheBoard(
-        // Where every key belongs to the board (the last screen), Space does too.
-        everyKey() ? 0 : window.scrollY,
-        window.innerHeight,
-        event.ctrlKey || event.metaKey || event.altKey || event.shiftKey,
-        inControl(event.target),
-      )
+      spaceIsForTheBoard(event.ctrlKey || event.metaKey || event.altKey, inControl(event.target))
     ) {
       // Held down, the repeats would scroll too.
       event.preventDefault();

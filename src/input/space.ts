@@ -1,12 +1,13 @@
 /**
- * When a press of Space belongs to the on-screen space bar instead of scrolling the page
- * (DECISIONS.md D-089). Plain numbers, so it can be tested without a browser.
+ * When a press of Space belongs to the on-screen space bar instead of scrolling the page.
+ * Plain values, so it can be tested without a browser.
+ *
+ * The keyboard is on screen the whole way down the page, so Space never scrolls: not on the first
+ * screen, not while the board is apart, not on the last screen. Shift+Space (which scrolls up) is
+ * held back too, because Shift is often still down from a capital letter. The exceptions are a
+ * control that has focus, which Space operates, and Ctrl, Alt and the Windows or Command key,
+ * whose combinations with Space belong to the computer.
  */
-
-/** The first screen counts as in view until the page has scrolled this share of a screen. */
-const FIRST_SCREEN = 0.5;
-
-/** True if this Space press goes to the on-screen space bar instead of scrolling the page. */
-export function spaceIsForTheBoard(scrollY: number, screenHeight: number, modified: boolean, inAControl: boolean): boolean {
-  return !modified && !inAControl && scrollY < screenHeight * FIRST_SCREEN;
+export function spaceIsForTheBoard(systemKeyHeld: boolean, inAControl: boolean): boolean {
+  return !systemKeyHeld && !inAControl;
 }
