@@ -151,9 +151,11 @@ export function createApartSection(options: ApartOptions): ApartSection | null {
         const closing = scroll.closing();
         const lineT = calm && stacked ? (t >= 1 ? Math.max(scroll.progress(), APART.lineAfter) : TOGETHER) : t;
         lineOpacitiesAt(lineT, lineOpacities, stacked);
-        // The lines belong to the pulled-apart board: they go as it starts to close for the next section.
+        // The heading goes as the board starts to close for the next section. In the column each
+        // line leaves as it came: with its own layer, as that layer drops back into the stack.
         const staying = stacked ? (closing > 0.02 ? 0 : 1) : 1 - clamp01(closing / LINES_GONE_BY);
-        for (let i = 0; i < LINE_COUNT; i += 1) lineOpacities[i] *= fade * staying;
+        const lineStaying = stacked ? staying : 1;
+        for (let i = 0; i < LINE_COUNT; i += 1) lineOpacities[i] *= fade * lineStaying;
         labels.update(
           view,
           size.width,

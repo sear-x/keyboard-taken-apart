@@ -52,11 +52,11 @@ export const INSIDE = {
   turn: [0.29, 0.43],
   pressDown: [0.46, 0.62],
   pressUp: [0.68, 0.76],
-  // The way back: the camera swings out to where it stood for the parts, rides down with the switch
-  // until it is in the board, and only then draws back to the whole board.
-  turnBack: [0.77, 0.89],
+  // The way back: the camera swings out to where it stood for the parts, rides down with the switch,
+  // and draws back to the whole board as it lands. The two turns overlap, so the turning never stops and starts.
+  turnBack: [0.76, 0.96],
   goingHome: [0.81, 0.955],
-  homeView: [0.9, 1],
+  homeView: [0.86, 1],
   /** The words for the two halves, and the parts' names, each shown between these. */
   wordsParts: [0.1, 0.31],
   wordsPress: [0.39, 0.79],
@@ -75,8 +75,6 @@ export const INSIDE = {
   /** How dark the switch is drawn when seated (as keyboard/switches.ts), and the millimetres of lift by which it is fully itself. */
   seatedDark: 0.86,
   darkBelow: 9,
-  /** The closing screen on a wide window: degrees round the board (the first screen stands at 24), and how much closer. */
-  closing: { yaw: 13, closer: 1.05 },
   /** How many typed letters stay on the page. */
   letters: 14,
 } as const;
@@ -254,9 +252,7 @@ export function createInsideSection({ keyboard, swap, switchLook, element, size,
         boardToWorld(key.cx, bodyAt(p) + mix(apartView.aim, pressView.aim, k), key.cz, pose.target, 0);
       }
       close.share = ease(p, INSIDE.cameraIn);
-      // The closing view: the first screen's, a little squarer to the board and a touch closer.
-      const first = poseFor('hero', aspect, subject);
-      home.pose = tall ? first : { ...first, yaw: INSIDE.closing.yaw, fill: [first.fill[0] * INSIDE.closing.closer, first.fill[1] * INSIDE.closing.closer] };
+      home.pose = poseFor('hero', aspect, subject);
       home.share = ease(p, INSIDE.homeView);
     },
     update(clock: Clock, view: SolvedView) {
