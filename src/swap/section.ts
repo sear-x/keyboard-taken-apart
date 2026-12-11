@@ -48,7 +48,7 @@ export const SWAP = {
    * the board above has closed (that takes the first 0.7). Before that a key only presses. It was 0.85, which left a visitor a little short of the
    * bottom reading "press a key" over a board that would not answer (owner's testing; D-137).
    */
-  liveFrom: 0.75,
+  liveFrom: 0.88,
   /**
    * Scrolling back up, every pulled part is home by here, however fast the page moves: this is
    * where the board above starts to come apart (CLOSE_SHARE in scroll/progress.ts). Between
@@ -147,6 +147,7 @@ export function createSwapSection({ keyboard, rig, element, whole, requestFrame 
   let lastWords = -1;
   let moving = false;
   let away = 0;
+  let shownLive = false;
 
   const say = (): void => {
     if (button) {
@@ -290,10 +291,15 @@ export function createSwapSection({ keyboard, rig, element, whole, requestFrame 
         waiting = -1;
         toggle(index);
       }
-      if (wasLive !== live) {
-        if (button) button.disabled = !live;
+      // The hint, the button and the status line are shown a little more widely than keys can be
+      // pulled: scrolling back up from the close-up they return with the rest of the words, which
+      // follow the scroll, and are all there by the time a key can be pulled again.
+      const visible = progress >= SWAP.liveFrom && away < 1;
+      if (visible !== shownLive) {
+        shownLive = visible;
+        if (button) button.disabled = !visible;
         // Until then its words do not take clicks meant for the keys under them (swap.css).
-        element.toggleAttribute('data-live', live);
+        element.toggleAttribute('data-live', visible);
       }
 
       const base = swapPose(aspect);
