@@ -46,7 +46,8 @@ export const INSIDE = {
   apartOut: [0.06, 0.21],
   apartIn: [0.29, 0.38],
   capOn: [0.33, 0.41],
-  glassOn: [0.31, 0.39],
+  // Only once the switch is whole again: a part turning to glass on its own shows its own inside faces through itself.
+  glassOn: [0.38, 0.445],
   glassOff: [0.77, 0.82],
   turn: [0.29, 0.43],
   pressDown: [0.46, 0.62],
