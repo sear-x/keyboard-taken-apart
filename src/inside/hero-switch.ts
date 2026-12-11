@@ -82,6 +82,8 @@ export function createHeroSwitch(lookName: SwitchLookName): HeroSwitch {
   };
 
   const gold = metal('close-up contacts', look.contacts);
+  gold.emissive.set(0xffb648);
+  gold.emissiveIntensity = 0;
   const topMaterial = plastic('close-up top', 0.3, look.top.colour, true);
   const bottomMaterial = plastic('close-up bottom', 0.5, look.bottom.colour, true);
   const coil = createCoil(SPRING_REST, 22, 10);
@@ -166,6 +168,8 @@ export function createHeroSwitch(lookName: SwitchLookName): HeroSwitch {
     },
     setSpark(amount) {
       sparkMaterial.opacity = Math.min(amount, 1);
+      // Touching, the two strips and their legs are one path: the whole of it lights.
+      gold.emissiveIntensity = Math.min(amount, 1) * 0.85;
       spark.scale.setScalar(0.35 + 0.9 * amount);
       spark.visible = amount > 0.01;
     },

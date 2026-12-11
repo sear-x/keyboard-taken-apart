@@ -43,18 +43,22 @@ export const INSIDE = {
   rising: [0, 0.17],
   cameraIn: [0, 0.15],
   // It starts to come apart while still rising, soon after it has left the board.
-  apartOut: [0.035, 0.17],
+  apartOut: [0.115, 0.21],
   apartIn: [0.29, 0.38],
   capOn: [0.33, 0.41],
   glassOn: [0.31, 0.39],
-  glassOff: [0.8, 0.85],
+  glassOff: [0.77, 0.82],
   turn: [0.29, 0.43],
   pressDown: [0.46, 0.62],
   pressUp: [0.68, 0.76],
-  goingHome: [0.84, 1],
+  // The way back: the camera swings out to where it stood for the parts, rides down with the switch
+  // until it is in the board, and only then draws back to the whole board.
+  turnBack: [0.77, 0.89],
+  goingHome: [0.81, 0.955],
+  homeView: [0.9, 1],
   /** The words for the two halves, and the parts' names, each shown between these. */
-  wordsParts: [0.05, 0.31],
-  wordsPress: [0.39, 0.82],
+  wordsParts: [0.1, 0.31],
+  wordsPress: [0.39, 0.79],
   /** The camera, apart and pressed: degrees round and above, millimetres away, and the height above the switch's seat it looks at. */
   apartView: { yaw: 30, yawDrift: 18, pitch: 13, distance: 262, tall: 400, aim: 5.5 },
   pressView: { yaw: 93, pitch: 3, distance: 84, tall: 150, aim: 1 },
@@ -235,9 +239,9 @@ export function createInsideSection({ keyboard, swap, switchLook, element, size,
       const tall = isPortrait(aspect);
       const apartView = INSIDE.apartView;
       const pressView = INSIDE.pressView;
-      const k = ease(p, INSIDE.turn);
+      const k = ease(p, INSIDE.turn) * (1 - ease(p, INSIDE.turnBack));
       const frame = tall ? INSIDE.narrow : INSIDE.wide;
-      pose.yaw = mix(apartView.yaw + apartView.yawDrift * ramp(p, [0.035, 0.31]), pressView.yaw, k);
+      pose.yaw = mix(apartView.yaw + apartView.yawDrift * ramp(p, [0.115, 0.31]), pressView.yaw, k);
       pose.pitch = mix(apartView.pitch, pressView.pitch, k);
       pose.distance = mix(tall ? apartView.tall : apartView.distance, tall ? pressView.tall : pressView.distance, k);
       pose.shiftRight = frame.shiftRight;
@@ -248,7 +252,7 @@ export function createInsideSection({ keyboard, swap, switchLook, element, size,
       }
       close.share = ease(p, INSIDE.cameraIn);
       home.pose = poseFor('hero', aspect, subject);
-      home.share = ease(p, INSIDE.goingHome);
+      home.share = ease(p, INSIDE.homeView);
     },
     update(clock: Clock, view: SolvedView) {
       if (!engaged) {
@@ -318,11 +322,13 @@ export function createInsideSection({ keyboard, swap, switchLook, element, size,
       for (let i = 0; i < steps.length; i += 1) setOpacity(steps, shown.steps, i, within(p, windows[i] ?? [2, 3]));
 
       // Each part's name, level with the part, all ending on one line to its left.
-      const named = clamp01((apart - 0.12) / 0.45);
+      const named = clamp01((apart - 0.6) / 0.4);
       const perMm = size.height / (2 * Math.tan((LENS.fov * Math.PI) / 360) * view.distance);
       const capMiddle = body + capAbove + SWITCH_HEIGHTS.top + 4;
       const heights = [capMiddle, ...hero.middles.map((y) => body + y)];
       const reach = [9.5, 7.2, 4, 2.8, 4, 8];
+      // The names lie in the block that sticks to the screen; until it has stuck it is still on its way up.
+      const pinTop = Math.max(0, start + window.innerHeight - window.scrollY);
       const column = project(view, key.cx, body, key.cz) - 13 * perMm - 18;
       for (let i = 0; i < names.length; i += 1) {
         setOpacity(names, shown.names, i, named);
@@ -330,9 +336,9 @@ export function createInsideSection({ keyboard, swap, switchLook, element, size,
         const back = i === 4 ? hero.contactsBack - CONTACT.leafZ : 0;
         const x = project(view, key.cx, heights[i] ?? body, key.cz - back);
         const lead = Math.max(Math.round(x - reach[i] * perMm - column - 6), 8);
-        const place = `${Math.round(column)},${Math.round(screenY)},${lead}`;
+        const place = `${Math.round(column)},${Math.round(screenY - pinTop)},${lead}`;
         if (place === shown.places[i]) continue;
-        names[i].style.transform = `translate3d(${Math.round(column)}px, ${Math.round(screenY) - 7}px, 0) translateX(-100%)`;
+        names[i].style.transform = `translate3d(${Math.round(column)}px, ${Math.round(screenY - pinTop) - 7}px, 0) translateX(-100%)`;
         names[i].style.setProperty('--lead', `${lead}px`);
         shown.places[i] = place;
       }
