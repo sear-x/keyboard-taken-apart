@@ -1,6 +1,12 @@
 import { defineConfig, type Plugin } from 'vite';
 
 /**
+ * Where the site is served from: the root locally (preview.bat and the owner's own server). The
+ * GitHub Pages build sets SITE_BASE to the repository's folder, /keyboard-taken-apart/.
+ */
+const BASE = process.env.SITE_BASE ?? '/';
+
+/**
  * Tells the browser about the 3D script in the page itself, so it starts downloading alongside
  * the small first script instead of after that script has run (M2 review, finding 13). Marked low
  * priority so it does not take the connection from what the first frame needs.
@@ -19,7 +25,7 @@ function preloadBoardCode(): Plugin {
         return [
           {
             tag: 'link',
-            attrs: { rel: 'modulepreload', href: `/${chunk.fileName}`, fetchpriority: 'low' },
+            attrs: { rel: 'modulepreload', href: `${BASE}${chunk.fileName}`, fetchpriority: 'low' },
             injectTo: 'head',
           },
         ];
@@ -72,7 +78,7 @@ function inlineFirstScript(): Plugin {
         }
         if (/\bexport\b\s*[{*]/.test(code)) fail('an export statement is left in the first script');
         // Its own imports were relative to its file; from the page they are relative to the site.
-        code = code.replace(/import\((["'`])\.\//g, `import($1/${folder}`);
+        code = code.replace(/import\((["'`])\.\//g, `import($1${BASE}${folder}`);
         if (/from\s*["'`]\.\//.test(code)) fail('the first script imports another file');
 
         // Every other script takes the shared code from that object.
@@ -99,8 +105,8 @@ function inlineFirstScript(): Plugin {
           }
         }
 
-        const scriptTag = new RegExp(`<script type="module"[^>]*src="/${entry.fileName.replace(/[.$]/g, '\$&')}"></script>`);
-        const sheetTag = new RegExp(`<link rel="stylesheet"[^>]*href="/${sheet.fileName.replace(/[.$]/g, '\$&')}">`);
+        const scriptTag = new RegExp(`<script type="module"[^>]*src="${BASE}${entry.fileName.replace(/[.$]/g, '\$&')}"></script>`);
+        const sheetTag = new RegExp(`<link rel="stylesheet"[^>]*href="${BASE}${sheet.fileName.replace(/[.$]/g, '\$&')}">`);
         if (!scriptTag.test(html) || !sheetTag.test(html)) fail('the page does not load the script and stylesheet as expected');
         const css = String(sheet.type === 'asset' ? sheet.source : '');
         delete bundle[entry.fileName];
@@ -114,6 +120,7 @@ function inlineFirstScript(): Plugin {
 }
 
 export default defineConfig(({ command, mode }) => ({
+  base: command === 'build' ? BASE : '/',
   plugins: [preloadBoardCode(), inlineFirstScript()],
   define: {
     // True in the dev server and in the review build (`--mode review`); false in the real site.

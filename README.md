@@ -2,6 +2,8 @@
 
 **Where the site comes from.** It began as the last version the owner tested live and approved (old project commit 5f34ed6). Only the site was brought over; it is improved here one change at a time.
 
+**Where it is live.** https://sear-x.github.io/keyboard-taken-apart/ — rebuilt and republished from `main` on every push (`.github/workflows/pages.yml`), so anything reverted on `main` is not on it. Locally the site is still built for the root; only that publish build sets `SITE_BASE` to the repository's folder.
+
 **What is on the page now:**
 - the opening drawing that fills into the board;
 - the first screen, with typing and the colourway picker;
