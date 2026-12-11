@@ -159,6 +159,7 @@ export function createInsideSection({ keyboard, swap, switchLook, element, size,
   let index = -1;
   /** The key's cap and switch as they stood when it was taken from the screen above. */
   let from = { cap: 0, body: 0, out: false };
+  let wasOut = false;
   let aspect = 1;
   let moving = false;
   const held = new Set<number>();
@@ -173,6 +174,7 @@ export function createInsideSection({ keyboard, swap, switchLook, element, size,
     const taken = swap.take();
     index = taken.index;
     from = taken;
+    wasOut = taken.out;
     engaged = true;
     keyboard.switches.setHidden(index, true);
     const key = KEYS[index];
@@ -196,7 +198,7 @@ export function createInsideSection({ keyboard, swap, switchLook, element, size,
       keyboard.switches.setPull(index, from.body);
       // ...but on its way home: back on the board screen it settles into its place by itself, and
       // is not left standing out of the board.
-      swap.give(index, false, from.cap, from.body);
+      if (wasOut || from.cap > 0 || from.body > 0) swap.give(index, false, from.cap, from.body);
     } else {
       keyboard.keycaps.move(index, CapMove.Pull, 0);
       keyboard.switches.setPull(index, 0);
@@ -245,6 +247,10 @@ export function createInsideSection({ keyboard, swap, switchLook, element, size,
       if (inside && !engaged) engage();
       else if (!inside && engaged) release(p <= 0);
 
+      // Once the key is well clear of the board it no longer matters how it stood when it was taken:
+      // scrolling back, it comes down with the scroll all the way into its seat, with no hand-over
+      // part-way and nothing left for a spring to finish.
+      if (engaged && p >= INSIDE.pullOut[1]) from.cap = from.body = 0;
       const tall = isPortrait(aspect);
       const apartView = INSIDE.apartView;
       const pressView = INSIDE.pressView;

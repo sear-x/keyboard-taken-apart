@@ -246,7 +246,12 @@ export function createSwapSection({ keyboard, rig, element, whole, requestFrame 
       return taken;
     },
     give(index, out, cap, body) {
-      if (!out && cap <= 0 && body <= 0) return;
+      if (!out && cap <= 0 && body <= 0) {
+        // Already seated: only the words need to catch up.
+        announce(index, false);
+        say();
+        return;
+      }
       pulled.set(index, { out, since: SWAP.lag, cap: { position: cap, velocity: 0 }, body: { position: body, velocity: 0 } });
       if (out) {
         outCount += 1;
