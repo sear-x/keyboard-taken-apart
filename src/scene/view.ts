@@ -60,7 +60,7 @@ export const LENS = { fov: 20, near: 20, far: 4000 } as const;
  */
 export const FRAMING = {
   first: {
-    wide: { fill: [0.84, 0.54] as [number, number], shiftDown: 0.1, shiftRight: 0 },
+    wide: { fill: [0.9, 0.68] as [number, number], shiftDown: 0.1, shiftRight: 0 },
     tall: { fill: [0.86, 0.66] as [number, number], shiftDown: 0.045, shiftRight: 0 },
   },
   last: {

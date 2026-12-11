@@ -9,8 +9,12 @@
 - the last screen, where the board is whole again and any key's cap and switch can be pulled out and put back.
 
 **The look (current choices):**
-- A dark room with one pool of light under the board, and a fine grain over it.
-- Each of the four colourways brings its own room, and picking one changes the page with the board: Graphite and orange (dark blue room, the default), Sage and forest (green room), Oxblood and blush (wine room), Chalk and cobalt (bright paper room, dark ink).
+- A room with one pool of light under the board, and a fine grain over it.
+- Four colourways, all built the same quiet way (two close key tones, one strong colour on Esc alone), each with its own room: Chalk and cobalt (paper room, the default), Stone and periwinkle (the owner's own grey board, the one dark room), Sage and cream (pale green paper), Rose and oxblood (blush paper).
+- Picking a colourway changes the page and the board as one thing: the new room spreads from the chosen chip at the same speed and in the same direction as the wave crossing the keys, and each block of text changes as that front reaches it.
+- The switches are in the owner's Periwinkle colours: pale blue top, mint bottom, periwinkle stem, gold legs.
+- Key legends start on one shared left margin.
+- In the pull-apart, each caption has a thin line that runs to its own layer and ends in a dot on it.
 - Three typefaces: Instrument Serif for the big lines (its italic, in the accent colour, for the turn of each phrase), Geist for sentences and keycap legends, Geist Mono for small spaced labels and controls.
 - Words are for ordinary visitors: no figures, units or part codes.
 - The small print is in a "Credits" panel with its own surface, opened by a button on the last screen, so it never lies on the board.
@@ -18,7 +22,7 @@
 **Choices that hold everywhere:**
 - Space never scrolls the page: the keyboard is always on screen, so Space is always its space bar.
 - Scrolling up from the last screen puts every pulled switch back before the board starts to come apart.
-- The last screen's words appear only as they reach their resting place, so they never pass over the board.
+- The last screen's words are fixed at the top left and fade in as that screen arrives, so they never pass over the board and do not depend on the page being at its very end.
 - No text rests on the board at any window size.
 
 **Tuning the framing.** Where the board sits on the first and last screens is one set of numbers (`FRAMING` in `src/scene/view.ts`). `npm run dev` shows a folded "Framing" slider panel in the corner to change them while watching; the real site never loads it.

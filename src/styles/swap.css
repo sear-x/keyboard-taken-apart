@@ -2,8 +2,8 @@
  * "Every switch pulls out", the last screen, and the closing line under it.
  *
  * One screen tall and not pinned: the page simply scrolls into it and ends, so it can never hold
- * the scroll. The board is whole here and sits in the middle; the words are at the top. Their
- * opacity follows the scroll and is written from the scene (src/swap/section.ts).
+ * the scroll. The board is whole here and sits in the middle; the words are fixed at the top
+ * left. Their opacity follows the scroll and is written from the scene (src/swap/section.ts).
  */
 .swap {
   padding: var(--gutter);
@@ -123,6 +123,11 @@
 }
 
 [data-apart='live'] .swap-words {
+  /* Fixed where they rest, at the top left: they fade in there and never travel over the board. */
+  position: fixed;
+  top: calc(var(--gutter) * 0.8);
+  left: var(--gutter);
+  width: calc(100% - 2 * var(--gutter));
   max-width: 27rem;
   /* Until the scene says otherwise (it writes the opacity as the screen scrolls in). */
   opacity: 0;

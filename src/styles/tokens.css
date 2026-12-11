@@ -1,42 +1,22 @@
 /*
  * Design tokens.
  *
- * The page is a dark room with one pool of light where the board sits. Each keyboard colourway
- * brings its own room: picking one on the first screen changes the room with the board (the first
- * script writes data-colourway on the root; src/main.ts). Three rooms are dark and one is paper.
+ * The page is a room with one pool of light where the board sits. Each keyboard colourway brings
+ * its own room: picking one on the first screen changes the room with the board. Three rooms are
+ * paper with dark ink; one (stone) is dark.
  *
- * The room's colours are registered as real colours so that a change of room is a slow blend and
- * not a cut.
+ * Who carries a colourway's name (src/colour/room.ts): the backdrop, which changes behind a front
+ * that spreads from the chosen chip in step with the wave on the board; each block of text, which
+ * is given the new name as that front reaches it; and the root, for everything else.
  */
-@property --page { syntax: '<color>'; inherits: true; initial-value: #0d1017; }
-@property --stage-pool { syntax: '<color>'; inherits: true; initial-value: #364055; }
-@property --stage-mid { syntax: '<color>'; inherits: true; initial-value: #1a1f2b; }
-@property --stage-edge { syntax: '<color>'; inherits: true; initial-value: #090b10; }
-@property --ink { syntax: '<color>'; inherits: true; initial-value: #f2f0ea; }
-@property --ink-soft { syntax: '<color>'; inherits: true; initial-value: #a9b0bf; }
-@property --accent { syntax: '<color>'; inherits: true; initial-value: #ff6f43; }
+@property --page { syntax: '<color>'; inherits: true; initial-value: #e6e2d8; }
+@property --ink { syntax: '<color>'; inherits: true; initial-value: #15161a; }
+@property --ink-soft { syntax: '<color>'; inherits: true; initial-value: #4d4f55; }
+@property --accent { syntax: '<color>'; inherits: true; initial-value: #2444d8; }
+/* How far the room's front has spread, 0..1 (base.css, .room-wave). */
+@property --wave { syntax: '<number>'; inherits: false; initial-value: 0; }
 
 :root {
-  /* Graphite and orange: the room the page opens in. Repeated in index.html for the first frame. */
-  --page: #0d1017;
-  --stage-pool: #364055;
-  --stage-mid: #1a1f2b;
-  --stage-edge: #090b10;
-  --ink: #f2f0ea;
-  --ink-soft: #a9b0bf; /* 8:1 on the darkest part of the room */
-  --accent: #ff6f43;
-  --on-accent: #16100d;
-  /* Hairlines and quiet surfaces, mixed from the ink so they follow the room. */
-  --line: color-mix(in srgb, var(--ink) 16%, transparent);
-  --surface: color-mix(in srgb, var(--ink) 7%, transparent);
-  --panel: color-mix(in srgb, var(--page) 88%, var(--ink));
-
-  /*
-   * The lit floor: brightest under the board, falling away to the corners. Painted behind the
-   * fixed canvas, so it stays put while the page scrolls.
-   */
-  --sweep: radial-gradient(120% 90% at 52% 60%, var(--stage-pool) 0%, var(--stage-mid) 42%, var(--stage-edge) 100%);
-
   --serif: 'Instrument Serif', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
   --sans: 'Geist Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --mono: 'Geist Mono Variable', ui-monospace, 'Cascadia Mono', Consolas, monospace;
@@ -44,42 +24,26 @@
   --gutter: clamp(1.25rem, 4vw, 3.5rem);
   --measure: 30rem;
   --ease: cubic-bezier(0.23, 1, 0.32, 1);
+}
 
+/*
+ * Whoever carries a colourway's name blends to its colours, quickly: the front that brings them
+ * is already moving. Hairlines and quiet surfaces are mixed from the ink, here, so they follow.
+ */
+:root,
+[data-colourway] {
+  --line: color-mix(in srgb, var(--ink) 16%, transparent);
+  --surface: color-mix(in srgb, var(--ink) 7%, transparent);
+  --panel: color-mix(in srgb, var(--page) 88%, var(--ink));
   transition:
-    --page 900ms var(--ease),
-    --stage-pool 900ms var(--ease),
-    --stage-mid 900ms var(--ease),
-    --stage-edge 900ms var(--ease),
-    --ink 500ms var(--ease),
-    --ink-soft 500ms var(--ease),
-    --accent 500ms var(--ease);
+    --page 320ms ease-out,
+    --ink 320ms ease-out,
+    --ink-soft 320ms ease-out,
+    --accent 320ms ease-out;
 }
 
-/* Sage and forest: a green room. */
-[data-colourway='moss'] {
-  --page: #0c1611;
-  --stage-pool: #315244;
-  --stage-mid: #16271f;
-  --stage-edge: #070e0a;
-  --ink: #f1efe3;
-  --ink-soft: #a8b7ab;
-  --accent: #ecbb4a;
-  --on-accent: #171204;
-}
-
-/* Oxblood and blush: a wine-dark room. */
-[data-colourway='wine'] {
-  --page: #190c0e;
-  --stage-pool: #5a2c30;
-  --stage-mid: #2b1417;
-  --stage-edge: #0f0607;
-  --ink: #f6ece7;
-  --ink-soft: #c5aaa8;
-  --accent: #ff9a84;
-  --on-accent: #1d0b08;
-}
-
-/* Chalk and cobalt: the lights come on. Paper, with dark ink. */
+/* Chalk and cobalt: the room the page opens in. Repeated in index.html for the first frame. */
+:root,
 [data-colourway='chalk'] {
   --page: #e6e2d8;
   --stage-pool: #f6f3ec;
@@ -91,8 +55,45 @@
   --on-accent: #f6f3ec;
 }
 
+/* Stone and periwinkle: the one dark room, neutral grey, for the grey board. */
+[data-colourway='stone'] {
+  --page: #111214;
+  --stage-pool: #3d3f45;
+  --stage-mid: #1d1e21;
+  --stage-edge: #0a0a0c;
+  --ink: #f1efe9;
+  --ink-soft: #adafb6;
+  --accent: #a9abf5;
+  --on-accent: #121228;
+}
+
+/* Sage and cream: pale green paper. */
+[data-colourway='sage'] {
+  --page: #dde3d8;
+  --stage-pool: #f1f4ec;
+  --stage-mid: #dce2d6;
+  --stage-edge: #bbc5b6;
+  --ink: #14201a;
+  --ink-soft: #45534a;
+  --accent: #26573d;
+  --on-accent: #f1f4ec;
+}
+
+/* Rose and oxblood: blush paper. */
+[data-colourway='rose'] {
+  --page: #ebded8;
+  --stage-pool: #f8efea;
+  --stage-mid: #eaddd6;
+  --stage-edge: #cfbcb4;
+  --ink: #231416;
+  --ink-soft: #5c4547;
+  --accent: #7a2530;
+  --on-accent: #f8efea;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  :root {
+  :root,
+  [data-colourway] {
     transition: none;
   }
 }

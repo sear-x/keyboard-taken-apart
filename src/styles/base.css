@@ -31,8 +31,39 @@ body {
   height: 100vh;
   height: 100lvh;
   z-index: 0;
-  background: var(--sweep);
   pointer-events: none;
+}
+
+/*
+ * The lit floor: brightest under the board, falling away to the corners. The backdrop carries its
+ * own colourway name, so the gradient is written here, where that name's colours apply.
+ */
+.backdrop,
+.room-wave {
+  background: radial-gradient(120% 90% at 52% 60%, var(--stage-pool) 0%, var(--stage-mid) 42%, var(--stage-edge) 100%);
+}
+
+/*
+ * A change of room: the new room, laid over the old and shown only inside a front that spreads
+ * from the chosen colour chip. The front's place, shape and speed are those of the wave crossing
+ * the board, and are written from src/colour/room.ts, which also moves --wave from 0 to 1.
+ */
+.room-wave {
+  --front: radial-gradient(
+    ellipse calc(var(--wave) * var(--wave-rx)) calc(var(--wave) * var(--wave-ry)) at var(--wave-x) var(--wave-y),
+    #000 calc(100% - 70px),
+    transparent 100%
+  );
+  position: absolute;
+  inset: 0;
+  -webkit-mask-image: var(--front);
+  mask-image: var(--front);
+}
+
+/* "Reduce motion": no front; the new room simply fades in (room.ts). */
+.room-wave[data-plain] {
+  -webkit-mask-image: none;
+  mask-image: none;
 }
 
 /*

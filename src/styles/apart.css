@@ -92,13 +92,31 @@
   color: var(--accent);
 }
 
+/*
+ * The leader: a thin line from beside the name to the layer itself, ending in a dot on the layer.
+ * Lines are pushed down to keep clear of each other, so the leader is what says which layer a
+ * line belongs to. Where it ends is written from the scene (LEAD in src/apart/labels.ts).
+ */
 [data-apart='live'][data-apart-lines='column'] .apart-list li::after {
   content: '';
   position: absolute;
-  top: 0.4rem;
-  right: -17px;
-  width: 11px;
+  top: 7px;
+  left: calc(100% + 6px);
+  width: var(--lead-len, 0px);
   height: 1px;
+  background: var(--accent);
+  transform-origin: 0 50%;
+  transform: rotate(var(--lead-turn, 0rad));
+}
+
+[data-apart='live'][data-apart-lines='column'] .apart-list li::before {
+  content: '';
+  position: absolute;
+  top: calc(7px + var(--lead-dy, 0px) - 2.5px);
+  left: calc(100% + 6px + var(--lead-dx, 0px) - 3px);
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
   background: var(--accent);
 }
 

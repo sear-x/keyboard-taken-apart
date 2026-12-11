@@ -18,6 +18,7 @@ import { FrameStats } from './app/stats';
 import { createSurface } from './app/surface';
 import { nextFrame, noPause } from './app/yield';
 import { createPicker } from './colour/picker';
+import { createRoom } from './colour/room';
 import { createKeyInput } from './input/keys';
 import type { Colourway } from './keyboard/colourways';
 import { readLook } from './look/variants';
@@ -92,14 +93,19 @@ function start(): void {
   // The colour choices. A choice made before the board exists is what the board is built in.
   let hero: Hero | null = null;
   let colourway: Colourway = look.caps;
-  // Each colourway brings its own room: the page's colours follow this (styles/tokens.css).
+  // Each colourway brings its own room. The text's colours follow the root; the room itself
+  // changes behind a front in step with the wave on the board (styles/tokens.css, colour/room.ts).
   root.dataset.colourway = colourway;
+  const backdrop = document.querySelector<HTMLElement>('.backdrop');
+  const room = backdrop ? createRoom(backdrop, colourway) : null;
+  if (room) undo.push(() => room.dispose());
   const pickerHost = document.querySelector<HTMLElement>('.colours');
   if (pickerHost && look.view === 'hero') {
     const picker = createPicker(pickerHost, colourway, (name, x, y) => {
       colourway = name;
-      root.dataset.colourway = name;
-      hero?.setColourway(name, x, y, true);
+      const wave = hero?.setColourway(name, x, y, true) ?? null;
+      if (room) room.set(name, x, y, wave);
+      else root.dataset.colourway = name;
     });
     undo.push(() => picker.dispose());
   }

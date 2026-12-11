@@ -31,14 +31,16 @@ const PADDING = 16;
  * reference photo of one from straight above, references/photos/12; owner's testing after M4,
  * item 3):
  *  - a letter sits in the upper left of the top face with clear plastic round it, and every
- *    letter is centred on the same upright line, so a narrow I and a wide W share a column;
- *  - two stacked signs share that line too, one above the other;
+ *    letter starts on the same left margin, as words do. (They were once centred on a shared
+ *    line instead; a wide M or W then stood further left than its neighbours and the row looked
+ *    out of line.)
+ *  - two stacked signs start on that margin too, one above the other;
  *  - a word on a wide key starts at the left and sits half-way down the top face;
  *  - an arrow sits in the middle of its key.
  */
 const TYPE = {
-  /** The upright line letters and signs are centred on, from the left edge of the top face. */
-  column: 4.1,
+  /** The margin letters and signs start on, from the left edge of the top face. */
+  left: 2.4,
   marginTop: 2.2,
   letter: 4.1,
   stackedUpper: 3.1,
@@ -111,17 +113,17 @@ function drawArrow(ctx: CanvasRenderingContext2D, glyph: string, x: number, y: n
 }
 
 function drawKey(ctx: CanvasRenderingContext2D, key: PlacedKey, cell: Cell, scale: number): void {
-  const column = cell.x + TYPE.column * scale;
+  const margin = cell.x + TYPE.left * scale;
   const font = (capHeight: number): void => {
     ctx.font = `${LEGEND_WEIGHT} ${(capHeight / TYPE.capRatio) * scale}px ${LEGEND_FONT}, 'Segoe UI', Arial, sans-serif`;
   };
-  /** One sign, centred on the column by the ink it actually has, its capital line `y` below the cell's top. */
+  /** One sign, the left edge of its ink on the shared margin, its capital line `y` below the cell's top. */
   const sign = (value: string, capHeight: number, y: number): void => {
     font(capHeight);
+    // Placed by the ink it actually has, not by the letter's box: an M and an I start on the same line.
     const ink = ctx.measureText(value);
-    const middle = (ink.actualBoundingBoxRight - ink.actualBoundingBoxLeft) / 2;
     // Baseline sits one capital height below the top of the line.
-    ctx.fillText(value, column - middle, cell.y + (y + capHeight) * scale);
+    ctx.fillText(value, margin + ink.actualBoundingBoxLeft, cell.y + (y + capHeight) * scale);
   };
 
   if (Array.isArray(key.legend)) {

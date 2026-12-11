@@ -31,10 +31,16 @@ export interface Labels {
  * Height of each line's layer in the plate's frame, at rest: roughly the middle of what you see
  * of it. Keycaps, switches, plate, plate foam, thin foam, circuit board, case foam, then the case.
  */
-const ANCHOR_Y = [11, 2.5, -0.75, -3, -4.75, -5.8, -8.2, CASE.topAbovePlate - 9] as const;
+const ANCHOR_Y = [11, 2.5, -0.75, -3, -4.75, -5.8, -8.2, CASE.topAbovePlate - 17] as const;
 
 /** Pixels between a layer's edge and its text. */
 const GAP = 22;
+/**
+ * In the column each line has a leader: a thin line from beside its name to its layer. It starts
+ * this far right of the text and this far below its top (level with the name); apart.css draws it
+ * from the same two numbers.
+ */
+const LEAD = { fromX: 6, fromY: 7 } as const;
 /** Smallest space between two lines' boxes, so they never overlap. */
 const BETWEEN = 10;
 /**
@@ -83,6 +89,9 @@ export function createLabels(list: HTMLElement, heading: HTMLElement | null, onC
   let gutter = 0;
   const xs = lines.map(() => 0);
   const ys = lines.map(() => 0);
+  const endX = lines.map(() => 0);
+  const endY = lines.map(() => 0);
+  const lastLead = lines.map(() => '');
   const lastTransform = lines.map(() => '');
   const lastMark = lines.map(() => '');
   const lastOpacity = lines.map(() => -1);
@@ -110,6 +119,7 @@ export function createLabels(list: HTMLElement, heading: HTMLElement | null, onC
     gutter = Number.parseFloat(getComputedStyle(pin).paddingLeft) || 16;
     root.dataset.apartLines = stacked ? 'one' : 'column';
     lastTransform.fill('');
+    lastLead.fill('');
     lastMark.fill('');
     lastOpacity.fill(-1);
     lastMarkOpacity.fill(-1);
@@ -155,6 +165,9 @@ export function createLabels(list: HTMLElement, heading: HTMLElement | null, onC
         const back = project(view, width, height, -CASE_HALF.width, y, -CASE_HALF.depth);
         xs[i] = Math.min(front, back);
         ys[i] = (frontY + screenY) / 2 + past;
+        // The middle of the layer's left edge: where its line's leader ends.
+        endX[i] = (front + back) / 2;
+        endY[i] = ys[i];
       }
       if (!stacked) {
         for (let i = 0; i < LINE_COUNT; i += 1) {
@@ -207,6 +220,20 @@ export function createLabels(list: HTMLElement, heading: HTMLElement | null, onC
         if (transform !== lastTransform[i]) {
           lines[i].style.transform = transform;
           lastTransform[i] = transform;
+        }
+        if (!stacked) {
+          // The leader: from beside the line's name to its layer, wherever the line was pushed to.
+          const dx = Math.round(endX[i] - (xs[i] + LEAD.fromX));
+          const dy = Math.round(endY[i] - (ys[i] + LEAD.fromY));
+          const lead = `${dx},${dy}`;
+          if (lead !== lastLead[i]) {
+            const style = lines[i].style;
+            style.setProperty('--lead-dx', `${dx}px`);
+            style.setProperty('--lead-dy', `${dy}px`);
+            style.setProperty('--lead-len', `${Math.hypot(dx, dy).toFixed(1)}px`);
+            style.setProperty('--lead-turn', `${Math.atan2(dy, dx).toFixed(4)}rad`);
+            lastLead[i] = lead;
+          }
         }
       }
     },

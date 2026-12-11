@@ -57,12 +57,13 @@ export const SWAP = {
    */
   homeBy: 0.7,
   /**
-   * The words fade in over the last this many pixels of the scroll, so they appear where they
-   * come to rest: above and beside the board. They ride up the screen with the page, and when
-   * they showed earlier (from 0.55 of the way in) they crossed the board on the way, most of all
-   * in a narrow window.
+   * The words fade in between these two points of the way in. They are fixed to the screen where
+   * they rest (swap.css), so they never ride across the board, and they do not need the page to be
+   * at its very end. They used to show only within a few pixels of the end: a fast scroll showed
+   * them late, and anything that left the page a little short of its end (a browser's menu bar
+   * coming and going changes the window's height) took every word off the screen.
    */
-  wordsOver: 64,
+  words: [0.74, 0.86],
   /**
    * How many switches can be out at once. Pulling one more puts the oldest back. Three is enough
    * to show that any key will do, and few enough that the board stays readable and each lifted
@@ -130,8 +131,6 @@ export function createSwapSection({ keyboard, rig, element, whole, requestFrame 
   const pose: Pose = { ...swapPose(1), target: [0, 0, 0] };
 
   let progress = 0;
-  /** Pixels of scrolling left before the section has fully arrived. */
-  let wordsLeft = Infinity;
   let live = false;
   let lastWords = -1;
   let moving = false;
@@ -216,7 +215,6 @@ export function createSwapSection({ keyboard, rig, element, whole, requestFrame 
     toggle,
     step(_clock: Clock, free: boolean, aspect: number) {
       progress = free ? scroll.progress() : 0;
-      wordsLeft = free ? scroll.remaining() : Infinity;
       const wasLive = live;
       live = progress >= SWAP.liveFrom && whole();
       // Leaving the section puts every switch back: the board above must be whole to come apart.
@@ -308,7 +306,7 @@ export function createSwapSection({ keyboard, rig, element, whole, requestFrame 
       light.strength = KEY_SHADOW.intensity;
 
       if (words) {
-        const shown = Math.round(clamp01(1 - wordsLeft / SWAP.wordsOver) * 100) / 100;
+        const shown = Math.round(clamp01((progress - SWAP.words[0]) / (SWAP.words[1] - SWAP.words[0])) * 100) / 100;
         if (shown !== lastWords) {
           words.style.opacity = String(shown);
           // Unseen, they must not take clicks meant for the keys under them.

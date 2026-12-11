@@ -125,6 +125,22 @@ export function pickKey(
   return index >= 0 && raised && (raised.get(index)?.cap ?? 0) >= 1 ? -1 : index;
 }
 
+/**
+ * The other way round: where the point [x, z] of the plate (millimetres, at the height of the
+ * keycap tops) is on the screen, in CSS pixels.
+ */
+export function pointOnScreen(view: SolvedView, x: number, z: number, width: number, height: number): [number, number] {
+  // Plate frame to world (see keyboard/shape.ts, boardToWorld).
+  const wy = TOPS * COS - z * SIN + BOARD_POSE.lift;
+  const wz = TOPS * SIN + z * COS;
+  const m = view.viewProjection;
+  const w = m[3] * x + m[7] * wy + m[11] * wz + m[15];
+  return [
+    (0.5 + (0.5 * (m[0] * x + m[4] * wy + m[8] * wz + m[12])) / w) * width,
+    (0.5 - (0.5 * (m[1] * x + m[5] * wy + m[9] * wz + m[13])) / w) * height,
+  ];
+}
+
 /** Where screen point (x, y) lies on the plate: [x, z] in millimetres, or null if it misses the plane. */
 export function pointOnBoard(view: SolvedView, x: number, y: number, width: number, height: number): [number, number] | null {
   return meet(view, x, y, width, height, TOPS) ? [hit[0], hit[1]] : null;

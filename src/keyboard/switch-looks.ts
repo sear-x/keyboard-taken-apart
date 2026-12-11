@@ -2,14 +2,8 @@
  * How the switch's parts are coloured, and whether its housings are clear.
  *
  * Every part of the switch is a shape of its own (switch-parts.ts), so its colour and clearness
- * are one line each here. The site shows `black`: the real switch the numbers come from
- * (DECISIONS.md D-101), whose parts are all black; they are told apart by a step in tone and
- * finish only.
- *
- * The three others are the shortlist of real, well-documented linear switches whose own colours
- * make the parts visible (owner's testing after M4, item 4; D-131). None is chosen: the design
- * pass picks one, and then moves D-101's numbers (dimensions.ts `SWITCH`) to that switch's. In
- * the dev server and the review build `?switch=<name>` shows the board with each.
+ * are one line each here. The site shows `periwinkle`, the owner's own switch. The others are
+ * kept for comparison: in the dev server `?switch=<name>` shows the board with each.
  *
  * Colours here are plain readings of the real parts, not styled; the design pass owns them.
  */
@@ -24,6 +18,17 @@ export interface SwitchLook {
 }
 
 export const SWITCH_LOOKS = {
+  /**
+   * The owner's own switch, read from their photos: a pale blue top housing, a mint green bottom,
+   * a periwinkle stem and gold legs. Solid, not clear. This is the one the site shows.
+   */
+  'periwinkle': {
+    top: { colour: 0xbfd6ee, clear: 0 },
+    bottom: { colour: 0xbfe5d2, clear: 0 },
+    stem: 0x8b8de8,
+    spring: 0xc3c6ca,
+    contacts: 0xc8a55a,
+  },
   /** Dark housings in two tones, a bone stem and a gold spring, so each part tells from the next. */
   'black': {
     top: { colour: 0x2b2d33, clear: 0 },
@@ -69,4 +74,4 @@ export const SWITCH_LOOKS = {
 
 export type SwitchLookName = keyof typeof SWITCH_LOOKS;
 export const SWITCH_LOOK_NAMES = Object.keys(SWITCH_LOOKS) as SwitchLookName[];
-export const DEFAULT_SWITCH_LOOK: SwitchLookName = 'black';
+export const DEFAULT_SWITCH_LOOK: SwitchLookName = 'periwinkle';

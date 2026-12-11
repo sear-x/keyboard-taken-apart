@@ -7,7 +7,8 @@ import { prefersReducedMotion } from '../app/reduced-motion';
 import { createStage } from '../app/renderer';
 import '../app/review';
 import type { Surface } from '../app/surface';
-import { createRecolour } from '../colour/recolour';
+import { createRecolour, RECOLOUR } from '../colour/recolour';
+import type { RoomWave } from '../colour/room';
 import { createBoardPointer } from '../input/board-pointer';
 import type { KeyInput } from '../input/keys';
 import { COLOURWAYS, type Colourway } from '../keyboard/colourways';
@@ -25,7 +26,7 @@ import { createSwapSection, type SwapSection } from '../swap/section';
 import { HoverLift } from '../typing/hover';
 import { KeyPresses, PRESS } from '../typing/key-press';
 import { applyView, createCamera } from './camera';
-import { pickKey, pointOnBoard } from './pick';
+import { pickKey, pointOnBoard, pointOnScreen } from './pick';
 import type { CameraStop, Section } from './sections';
 import type { SolvedView } from './view';
 
@@ -72,8 +73,10 @@ export interface Hero {
   /**
    * Change the board's colours. (x, y) is the point on the screen the change was asked from, in
    * CSS pixels: the change spreads from there. With `animate` false the board simply changes.
+   * Returns the wave as the screen shows it, for the room to change in step, or null when no
+   * wave is travelling.
    */
-  setColourway(name: Colourway, x: number, y: number, animate: boolean): void;
+  setColourway(name: Colourway, x: number, y: number, animate: boolean): RoomWave | null;
   /** Stop listening to the page and give back what was taken from the graphics card. */
   dispose(): void;
 }
@@ -314,9 +317,22 @@ export async function createHero(
     stops,
     warmFrames,
     setColourway(name, x, y, animate) {
-      const origin = lastView ? pointOnBoard(lastView, x, y, stage.size.width, stage.size.height) : null;
-      recolour.set(name, origin, look.recolour, animate && framesDrawn > 0);
+      const { width, height } = stage.size;
+      const origin = lastView ? pointOnBoard(lastView, x, y, width, height) : null;
+      const waved = animate && framesDrawn > 0;
+      recolour.set(name, origin, look.recolour, waved);
       requestFrame();
+      if (!waved || !lastView || !origin || look.recolour !== 'wave' || prefersReducedMotion()) return null;
+      // The wave as the screen shows it: how many pixels a millimetre of board covers, across the
+      // board and from front to back, measured at the middle of the board.
+      const SPAN = 100;
+      const [cx, cy] = pointOnScreen(lastView, 0, 0, width, height);
+      const [ax, ay] = pointOnScreen(lastView, SPAN, 0, width, height);
+      const [dx, dy] = pointOnScreen(lastView, 0, SPAN, width, height);
+      const across = Math.hypot(ax - cx, ay - cy) / SPAN;
+      const depth = Math.hypot(dx - cx, dy - cy) / SPAN;
+      // A key turns colour at the bottom of its dip, half its own time after the wave reaches it.
+      return { speed: RECOLOUR.wave.speed * across, squash: depth / Math.max(across, 1e-6), delay: RECOLOUR.wave.key * 0.5 };
     },
     dispose() {
       disposed = true;
