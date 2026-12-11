@@ -75,6 +75,8 @@ export const INSIDE = {
   /** How dark the switch is drawn when seated (as keyboard/switches.ts), and the millimetres of lift by which it is fully itself. */
   seatedDark: 0.86,
   darkBelow: 9,
+  /** The closing screen on a wide window: degrees round the board (the first screen stands at 24), and how much closer. */
+  closing: { yaw: 13, closer: 1.05 },
   /** How many typed letters stay on the page. */
   letters: 14,
 } as const;
@@ -252,7 +254,9 @@ export function createInsideSection({ keyboard, swap, switchLook, element, size,
         boardToWorld(key.cx, bodyAt(p) + mix(apartView.aim, pressView.aim, k), key.cz, pose.target, 0);
       }
       close.share = ease(p, INSIDE.cameraIn);
-      home.pose = poseFor('hero', aspect, subject);
+      // The closing view: the first screen's, a little squarer to the board and a touch closer.
+      const first = poseFor('hero', aspect, subject);
+      home.pose = tall ? first : { ...first, yaw: INSIDE.closing.yaw, fill: [first.fill[0] * INSIDE.closing.closer, first.fill[1] * INSIDE.closing.closer] };
       home.share = ease(p, INSIDE.homeView);
     },
     update(clock: Clock, view: SolvedView) {
