@@ -269,8 +269,15 @@ export function createSwapSection({ keyboard, rig, element, whole, requestFrame 
       // Leaving the section puts every switch back: the board above must be whole to come apart.
       if (wasLive && !live) {
         waiting = -1;
-        // (Going on down the page, the close-up has already taken its key and sent the rest home.)
-        if (outCount > 0 && away <= 0) putAllBack();
+      }
+      // Above this screen nothing may stay out, however it came to be out: a key handed back by the
+      // close-up after the page had already scrolled up past here used to be left floating, because
+      // this was only checked at the moment of leaving. (Going on down the page, the close-up has
+      // taken its key and sent the rest home.)
+      if (!live && away <= 0) {
+        let anyOut = false;
+        for (const entry of pulled.values()) anyOut ||= entry.out;
+        if (anyOut) putAllBack();
       }
       if (live && waiting >= 0 && whole()) {
         const index = waiting;
