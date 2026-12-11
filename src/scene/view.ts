@@ -60,7 +60,7 @@ export const LENS = { fov: 20, near: 20, far: 4000 } as const;
  */
 export const FRAMING = {
   first: {
-    wide: { fill: [0.9225, 0.697] as [number, number], shiftDown: 0.1, shiftRight: 0 },
+    wide: { fill: [0.74, 0.697] as [number, number], shiftDown: 0.075, shiftRight: -0.03 },
     tall: { fill: [0.86, 0.66] as [number, number], shiftDown: 0.045, shiftRight: 0 },
   },
   last: {
@@ -102,7 +102,7 @@ export function poseFor(view: ViewName, aspect: number, subject: Subject): Pose 
       return isPortrait(aspect)
         ? // Between the title at the top and the line and colour choices at the bottom.
           { yaw: 80, pitch: 52, target: [0, 16, 0], distance: 'fit', ...FRAMING.first.tall }
-        : { yaw: 13, pitch: 36, target: [0, 16, 0], distance: 'fit', ...FRAMING.first.wide };
+        : { yaw: 10, pitch: 36, target: [0, 16, 0], distance: 'fit', ...FRAMING.first.wide };
   }
 }
 
