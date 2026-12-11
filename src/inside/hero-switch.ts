@@ -1,4 +1,4 @@
-import { AdditiveBlending, Group, Mesh, MeshBasicMaterial, SphereGeometry, type BufferGeometry, type Material, type MeshStandardMaterial } from 'three';
+import { AdditiveBlending, Color, Group, Mesh, MeshBasicMaterial, SphereGeometry, type BufferGeometry, type Material, type MeshStandardMaterial } from 'three';
 import { createPartMetal, createPartPlastic } from '../keyboard/blocks';
 import { SWITCH } from '../keyboard/dimensions';
 import { SWITCH_LOOKS, type SwitchLookName } from '../keyboard/switch-looks';
@@ -33,6 +33,8 @@ export interface HeroSwitch {
   setGlass(amount: number): void;
   /** How far down the stem is, millimetres. */
   setDepth(millimetres: number): void;
+  /** How much of its own colour it shows, 1 (all) down to the dark of a switch under its cap. */
+  setShade(level: number): void;
   /** The flash where the contacts meet, 0..1. */
   setSpark(amount: number): void;
   /** Heights of its parts' middles above where it stands, as they are now, top first: top housing, stem, spring, contacts, bottom housing. */
@@ -55,9 +57,12 @@ export function createHeroSwitch(lookName: SwitchLookName): HeroSwitch {
   const group = new Group();
   group.name = 'the switch seen close';
 
+  const own: [MeshStandardMaterial, Color][] = [];
+  let shade = 1;
   const plastic = (name: string, roughness: number, colour: number, glassy: boolean): MeshStandardMaterial => {
     const material = createPartPlastic(name, roughness);
     material.color.set(colour);
+    own.push([material, new Color(colour)]);
     // Always of the see-through kind, so turning to glass never needs a new shader.
     material.transparent = glassy;
     return material;
@@ -65,6 +70,7 @@ export function createHeroSwitch(lookName: SwitchLookName): HeroSwitch {
   const metal = (name: string, colour: number): MeshStandardMaterial => {
     const material = createPartMetal(name, 0.32);
     material.color.set(colour);
+    own.push([material, new Color(colour)]);
     return material;
   };
   const part = (name: string, shape: BufferGeometry, material: Material, order: number, parent: Group = group): Mesh => {
@@ -151,6 +157,12 @@ export function createHeroSwitch(lookName: SwitchLookName): HeroSwitch {
       // The leaf leans in toward the fixed strip (+z) as the legs let it.
       leaf.rotation.x = leafLean(depth);
       arrange();
+    },
+    setShade(level) {
+      const next = Math.round(level * 100) / 100;
+      if (next === shade) return;
+      shade = next;
+      for (const [material, colour] of own) material.color.copy(colour).multiplyScalar(shade);
     },
     setSpark(amount) {
       sparkMaterial.opacity = Math.min(amount, 1);

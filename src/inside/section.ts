@@ -67,6 +67,9 @@ export const INSIDE = {
   finger: { stiffness: 560, damping: 34 } satisfies SpringConfig,
   /** Seconds the flash at the contacts takes to die away. */
   flash: 0.28,
+  /** How dark the switch is drawn when seated (as keyboard/switches.ts), and the millimetres of lift by which it is fully itself. */
+  seatedDark: 0.86,
+  darkBelow: 9,
   /** How many typed letters stay on the page. */
   letters: 14,
 } as const;
@@ -301,6 +304,9 @@ export function createInsideSection({ keyboard, swap, switchLook, element, size,
       keyboard.keycaps.move(index, CapMove.Pull, body + capAbove);
       keyboard.keycaps.move(index, CapMove.Travel, depth * seat);
       hero.place(key.cx, body, key.cz);
+      // Down among the keys it darkens, as the board's own switches are under their caps, so that
+      // handing over to the board's switch at the bottom changes nothing that can be seen.
+      hero.setShade(1 - INSIDE.seatedDark * (1 - clamp01(body / INSIDE.darkBelow)));
       hero.setApart(apart);
       hero.setGlass(glass);
       hero.setDepth(depth);
