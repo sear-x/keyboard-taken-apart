@@ -49,8 +49,6 @@ export const SWAP = {
    * bottom reading "press a key" over a board that would not answer (owner's testing; D-137).
    */
   liveFrom: 0.88,
-  /** The share of the way in over which the hint, button and status line fade in, ending at liveFrom. */
-  controls: 0.07,
   /**
    * Scrolling back up, every pulled part is home by here, however fast the page moves: this is
    * where the board above starts to come apart (CLOSE_SHARE in scroll/progress.ts). Between
@@ -147,7 +145,6 @@ export function createSwapSection({ keyboard, rig, element, whole, requestFrame 
   /** A switch asked for before the board was whole, or -1. */
   let waiting = -1;
   let lastWords = -1;
-  let lastControls = -1;
   let moving = false;
   let away = 0;
   let shownLive = false;
@@ -294,11 +291,9 @@ export function createSwapSection({ keyboard, rig, element, whole, requestFrame 
         waiting = -1;
         toggle(index);
       }
-      // The hint, the button and the status line are shown a little more widely than keys can be
-      // pulled: scrolling back up from the close-up they return with the rest of the words, which
-      // follow the scroll, and are all there by the time a key can be pulled again.
-      // Shown from the start of their own fade-in (SWAP.controls), which ends just as keys can be pulled.
-      const visible = progress >= SWAP.liveFrom - SWAP.controls && away < 1;
+      // The words are there from the moment the first line starts to arrive (see update below);
+      // the last line is in just as keys can be pulled.
+      const visible = progress > SWAP.words[0] && away < 1;
       if (visible !== shownLive) {
         shownLive = visible;
         if (button) button.disabled = !visible;
@@ -387,20 +382,16 @@ export function createSwapSection({ keyboard, rig, element, whole, requestFrame 
       light.strength = KEY_SHADOW.intensity;
 
       if (words) {
-        const shown = Math.round(clamp01((progress - SWAP.words[0]) / (SWAP.words[1] - SWAP.words[0])) * (1 - away) * 100) / 100;
-        if (shown !== lastWords) {
-          words.style.opacity = String(shown);
+        // One value for the whole block, following the scroll: the lines rise in one after another
+        // from it (swap.css), the last just as keys can be pulled, and leave in reverse order on the
+        // way down into the close-up. Nothing runs on a timer.
+        const arrive = Math.round(clamp01((progress - SWAP.words[0]) / (SWAP.liveFrom - SWAP.words[0])) * (1 - away) * 200) / 200;
+        if (arrive !== lastWords) {
+          words.style.opacity = arrive > 0 ? '1' : '0';
+          words.style.setProperty('--arrive', String(arrive));
           // Unseen, they must not take clicks meant for the keys under them.
-          words.style.visibility = shown > 0 ? '' : 'hidden';
-          lastWords = shown;
-        }
-        // The hint, the button and the status line fade in with the scroll over the last stretch
-        // before keys can be pulled, and are wholly there by then; scrolling back down into the
-        // close-up they fade with the scroll as well.
-        const controls = Math.round(clamp01((progress - SWAP.liveFrom) / SWAP.controls + 1) * (1 - away) * 100) / 100;
-        if (controls !== lastControls) {
-          words.style.setProperty('--controls', String(controls));
-          lastControls = controls;
+          words.style.visibility = arrive > 0 ? '' : 'hidden';
+          lastWords = arrive;
         }
       }
       return moving;
