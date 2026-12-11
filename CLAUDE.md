@@ -12,6 +12,6 @@ The owner is the only judge. Nothing is done until the owner has scrolled it liv
 - **Keep `preview.bat` working from day one.** It builds the site and opens it in the owner's normal browser.
 - **Tune timing and camera on a live slider panel** while watching (for example lil-gui or Theatre.js), not by guessing numbers.
 - **References are watched, not described.** When matching one, open it live beside our page and scroll both.
-- **Skills:** load one only when a specific question needs it. Never frontend-design.
+- **Skills:** the three.js skills in `.claude/skills` hold the how-to. Before lighting, materials or textures work, load the matching one (threejs-lighting, threejs-materials, threejs-textures); load the others when their topic comes up. No "Skills loaded" lines. Never frontend-design.
 - **Content:** not a keyboard ad. Ordinary visitors only: no specs, units or part codes on screen.
 - **Never run two chats on this folder at once.**
