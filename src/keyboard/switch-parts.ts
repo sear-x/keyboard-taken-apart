@@ -9,19 +9,12 @@ import { loft, point, rod, round, slab } from './loft';
  * top, +z is toward the typist. Every shape is painted white: its colour is its material's
  * (switch-looks.ts).
  *
- * Shaped from the owner's photos of the real switch, from every side:
- *
- *  - bottom housing: a cup. Its lip rests on the plate and its straight body fills the plate's
- *    square hole. Front and back, two springy clips in a recess catch under the plate; each side
- *    has a window with a hook in it. A tube in the middle guides the stem, and a post and two
- *    pegs locate it in the circuit board;
- *  - top housing: the lid. A short skirt stands on the lip, the sides slope in to a flat top with
- *    a small post at each corner and a raised square collar round the opening the stem slides in,
- *    and a window at the back over the contacts. A frame on each side reaches down into the
- *    bottom housing's window, where the hook catches it;
- *  - stem: a square box with a round socket and a cross in it that the keycap pushes onto, a pole
- *    that runs in the tube, and two legs at the back that hold the contact leaf away until the
- *    key goes down;
+ *  - bottom housing: a cup. Its lip rests on the plate, its body fills the plate's square hole,
+ *    a tube in the middle guides the stem, and a post and two pegs locate it in the circuit board;
+ *  - top housing: the lid, sloping in to a collar round the opening the stem slides in, with a
+ *    slot at the front for a light and a latch on either side that snaps over the bottom;
+ *  - stem: the slider the keycap pushes onto, a pole that runs in the tube, and two legs at the
+ *    back that hold the contact leaf away until the key goes down;
  *  - spring: a coil round the tube, between the floor of the cup and the stem;
  *  - contacts: a fixed strip of metal, and behind it a springy leaf that wants to lean on it.
  *    Each ends in a leg that goes down into the socket.
@@ -32,24 +25,17 @@ import { loft, point, rod, round, slab } from './loft';
 const WHITE = 0xffffff;
 /** Painted on a part, this darkens its material's colour there: an opening or a seam. */
 const SHADOW = 0x4a4a4a;
-/** Lighter: a shallow recess moulded into a face, a little in shade. */
-const RECESS = 0xc4c4c4;
 
 const TOP = STACK.housingTop;
 const UNDER = -PLATE.toPcb;
 /** The floor inside the cup, where the spring stands. */
 const FLOOR = UNDER + 1.1;
-/** The top of the lip that rests on the plate: the top housing's skirt stands on it. */
-const LIP = 0.9;
-/** The top of the bottom housing's wall, inside the top housing. */
+/** Where the two housings meet. */
 const SEAM = 2.6;
-/** The bottom housing below its lip: it fills the plate's square hole. */
-const HOLE = PLATE.cutout - 0.1;
 /** The underside of the lid, inside. */
 const CEILING = 3;
-/** The stem's box. `socket` is the radius of the round socket in its top. */
-const SLIDER = { width: 6.2, depth: 6.2, top: TOP + 0.3, bottom: 2.3, cross: 3.6, socket: 2.75 } as const;
-const MOUTH = { width: 6.7, depth: 6.7 } as const;
+const SLIDER = { width: 7, depth: 5.4, top: TOP + 0.3, bottom: 2.3, cross: 3.6 } as const;
+const MOUTH = { width: 7.4, depth: 5.8 } as const;
 const COIL = { radius: 2.35, wire: 0.42, turns: 6.5 } as const;
 const LEGS = { x: 2.4, width: 1, depth: 3.3, sheet: 0.25 } as const;
 
@@ -108,21 +94,19 @@ const white = (parts: BufferGeometry[]): BufferGeometry => merge(parts.map((part
 
 export function bottomHousingShape(corner = 3): BufferGeometry {
   const lip = SWITCH.footprint;
-  const face = HOLE / 2;
+  const hole = PLATE.cutout - 0.1;
   return white([
     loft(
       [
         point(UNDER),
-        { w: HOLE - 0.6, d: HOLE - 0.6, y: UNDER, r: 0.8 },
-        { w: HOLE, d: HOLE, y: UNDER + 0.5, r: 0.8 },
-        // Straight up through the plate's hole...
-        { w: HOLE, d: HOLE, y: 0, r: 0.8 },
-        // ...to the lip that rests on the plate...
+        { w: 12.4, d: 12.4, y: UNDER, r: 1 },
+        { w: 12.9, d: 12.9, y: -PLATE.thickness, r: 1 },
+        { w: hole, d: hole, y: -PLATE.thickness, r: 0.6 },
+        { w: hole, d: hole, y: 0, r: 0.6 },
         { w: lip, d: lip, y: 0, r: 0.8 },
-        { w: lip, d: lip, y: LIP, r: 0.8 },
-        // ...and a wall above it, hidden under the top housing's skirt.
-        { w: 13, d: 13, y: LIP, r: 0.6 },
-        { w: 13, d: 13, y: SEAM, r: 0.6 },
+        { w: lip, d: lip, y: 0.9, r: 0.8 },
+        { w: 14.6, d: 14.6, y: 0.9, r: 0.9 },
+        { w: 14, d: 14, y: SEAM, r: 0.9 },
         { w: 12.4, d: 12.4, y: SEAM, r: 0.5 },
         { w: 12.4, d: 12.4, y: FLOOR, r: 0.5 },
         point(FLOOR),
@@ -133,56 +117,35 @@ export function bottomHousingShape(corner = 3): BufferGeometry {
     loft([round(1.9, FLOOR), round(1.9, 0), round(1.25, 0), round(1.25, FLOOR)], corner),
     rod(1.95, UNDER - 3, UNDER, 0, 0, 0.3, corner),
     ...PCB.pegs.map(([x, z]) => rod(0.85, UNDER - 3, UNDER, x, z, 0.2, corner)),
-    // Each side: the window the top housing's frame comes down in, and the hook in it that catches the frame.
-    ...[-1, 1].flatMap((side) => [
-      paint(slab(0.06, 7.4, -4.3, -0.25, 0.05, side * (face + 0.02), 0, 0.01, 1), RECESS),
-      slab(0.16, 2.6, -2.9, -1.1, 0.05, side * (face + 0.07), 0, 0.04, 1),
-    ]),
-    // Front and back: two springy clips in a recess, their barbs standing out under the plate to hold the switch in it.
-    ...[-1, 1].flatMap((end) => [
-      paint(slab(6.4, 0.06, -4.3, -0.25, 0.05, 0, end * (face + 0.02), 0.01, 1), RECESS),
-      ...[-1, 1].flatMap((x) => [
-        slab(1.3, 0.16, -4, -1.6, 0.05, x * 1.5, end * (face + 0.07), 0.04, 1),
-        slab(1.3, 0.5, -2.3, -1.6, 0.08, x * 1.5, end * (face + 0.25), 0.06, 1),
-      ]),
-    ]),
+    // The catches that spring out under the plate and hold the switch in it.
+    ...[-1, 1].map((side) => slab(0.5, 3.2, -PLATE.thickness - 0.9, -PLATE.thickness - 0.05, 0.1, side * (hole / 2 + 0.12), 0, 0.08, 1)),
   ]);
 }
 
 export function topHousingShape(corner = 3): BufferGeometry {
-  const skirt = 14.6;
-  const inside = 13.4;
-  const plateau = 5.8;
-  const collar = 8.2;
-  const face = HOLE / 2 + 0.07;
   return white([
     loft(
       [
-        { w: inside, d: inside, y: LIP, r: 0.5 },
-        // A short straight skirt standing on the lip, then the sides slope in to a flat top...
-        { w: skirt, d: skirt, y: LIP, r: 0.7 },
-        { w: skirt, d: skirt, y: 1.9, r: 0.7 },
-        { w: 10.6, d: 10.2, y: plateau - 0.2, r: 1.1 },
-        { w: 10.2, d: 9.8, y: plateau, r: 1 },
-        // ...with a raised square collar in its middle round the opening the stem slides in.
-        { w: collar, d: collar, y: plateau, r: 0.6 },
-        { w: collar, d: collar, y: TOP, r: 0.6 },
-        { w: MOUTH.width, d: MOUTH.depth, y: TOP, r: 0.4 },
-        { w: MOUTH.width, d: MOUTH.depth, y: CEILING, r: 0.4 },
-        { w: inside, d: inside, y: CEILING, r: 0.5 },
-        { w: inside, d: inside, y: LIP, r: 0.5 },
+        { w: 13, d: 13, y: SEAM, r: 0.5 },
+        { w: 13.8, d: 13.8, y: SEAM, r: 0.9 },
+        { w: 13.8, d: 13.8, y: 3.3, r: 0.9 },
+        { w: 11.7, d: 11.3, y: TOP - 0.3, r: 1.2, soft: true },
+        { w: 11.2, d: 10.8, y: TOP, r: 1.1, soft: true },
+        { w: 8.8, d: 7.2, y: TOP, r: 0.7 },
+        { w: 8.8, d: 7.2, y: TOP + 0.35, r: 0.7 },
+        { w: MOUTH.width, d: MOUTH.depth, y: TOP + 0.35, r: 0.5 },
+        { w: MOUTH.width, d: MOUTH.depth, y: CEILING, r: 0.5 },
+        { w: 13, d: 13, y: CEILING, r: 0.5 },
+        { w: 13, d: 13, y: SEAM, r: 0.5 },
       ],
       corner,
     ),
-    // A small post at each corner of the flat top.
-    ...[-1, 1].flatMap((sx) => [-1, 1].map((sz) => slab(0.8, 0.8, plateau - 0.05, plateau + 0.35, 0.15, sx * 4.3, sz * 4.1, 0.08, 1))),
-    // The window at the back, over the contacts: painted dark, so it reads as an opening.
-    paint(slab(4.4, 0.6, plateau - 0.04, plateau + 0.03, 0.25, 0, -4.45, 0.01, corner), SHADOW),
-    // Each side: a frame that reaches down into the bottom housing's window, where its hook catches it.
-    ...[-1, 1].flatMap((side) => [
-      ...[-1, 1].map((end) => slab(0.14, 1, -3.9, LIP - 0.05, 0.05, side * face, end * 2.9, 0.04, 1)),
-      slab(0.14, 6.8, -3.9, -3.3, 0.05, side * face, 0, 0.04, 1),
-    ]),
+    // The slot for a light, in the lid in front of the stem: painted dark, so it reads as an opening.
+    paint(slab(4.4, 1.3, TOP - 0.04, TOP + 0.03, 0.6, 0, 4.5, 0.01, corner), SHADOW),
+    // The line where the two housings meet.
+    paint(slab(13.86, 13.86, SEAM - 0.08, SEAM + 0.1, 0.92, 0, 0, 0.02, corner), SHADOW),
+    // A latch on either side, reaching down over the bottom housing.
+    ...[-1, 1].map((side) => slab(0.5, 5.4, 0.95, 3.2, 0.15, side * 7.2, 0, 0.1, 1)),
   ]);
 }
 
@@ -191,8 +154,6 @@ export function stemShape(corner = 3): BufferGeometry {
   const nose = CONTACT.leafZ + CONTACT.earReach;
   const recess = nose + CONTACT.slope.back;
   const flatTop = CONTACT.ear + CONTACT.flat;
-  const top = SLIDER.top + SLIDER.cross;
-  const floor = SLIDER.top - 0.1;
   // One leg, seen from the side: (z, y). The nose is its lowest, rearmost part.
   const leg: Array<[number, number]> = [
     [back - 0.05, CEILING],
@@ -204,26 +165,13 @@ export function stemShape(corner = 3): BufferGeometry {
     [back - 0.05, 0],
   ];
   return white([
-    // The box: a square column with a round socket in its top, for the keycap's round stem.
-    loft(
-      [
-        point(SLIDER.bottom),
-        { w: SLIDER.width - 0.5, d: SLIDER.depth - 0.5, y: SLIDER.bottom, r: 0.3 },
-        { w: SLIDER.width, d: SLIDER.depth, y: SLIDER.bottom + 0.25, r: 0.5 },
-        { w: SLIDER.width, d: SLIDER.depth, y: top - 0.2, r: 0.5 },
-        { w: SLIDER.width - 0.3, d: SLIDER.depth - 0.3, y: top, r: 0.4 },
-        round(SLIDER.socket, top),
-        round(SLIDER.socket, floor),
-        point(floor),
-      ],
-      corner,
-    ),
+    slab(SLIDER.width, SLIDER.depth, SLIDER.bottom, SLIDER.top, 0.5, 0, 0, 0.25, corner),
     // The wings that stop under the lid and keep the stem in.
     slab(9, 3.4, SLIDER.bottom, CEILING, 0.2, 0, 0, 0.08, 1),
     slab(5.8, 1.1, SLIDER.bottom, CEILING, 0.1, 0, back - 0.5, 0.05, 1),
-    // The cross in the socket, which the keycap pushes onto.
-    slab(4.1, 1.2, floor - 0.05, top, 0.12, 0, 0, 0.12, 1),
-    slab(1.2, 4.1, floor - 0.05, top, 0.12, 0, 0, 0.12, 1),
+    // The cross the keycap pushes onto.
+    slab(4.1, 1.2, SLIDER.top - 0.1, SLIDER.top + SLIDER.cross, 0.12, 0, 0, 0.12, 1),
+    slab(1.2, 4.1, SLIDER.top - 0.1, SLIDER.top + SLIDER.cross, 0.12, 0, 0, 0.12, 1),
     rod(0.95, SLIDER.bottom - 3.3, SLIDER.bottom, 0, 0, 0.3, corner),
     ...[-1, 1].map((side) => {
       const shape = sheet(leg, LEGS.width);
@@ -234,6 +182,7 @@ export function stemShape(corner = 3): BufferGeometry {
     }),
   ]);
 }
+
 /** The fixed contact: an upright strip, a run under the cup's floor, and a leg. */
 export function fixedContactShape(): BufferGeometry {
   const [x, z] = PCB.pins[0];
