@@ -2,3 +2,7 @@ node_modules/
 dist/
 *.log
 .claude/settings.local.json
+
+# Installed skill with large example files (27 MB); reinstall from skills-lock.json:
+# npx -y skills@latest add wheresryan22/anatomy -a claude-code -y --copy
+.claude/skills/anatomy/
