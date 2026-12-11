@@ -1,5 +1,5 @@
 import { BufferAttribute, BufferGeometry, Path, Shape, ShapeGeometry } from 'three';
-import { CASE, CAVITY, PCB, PLATE } from './dimensions';
+import { CASE, CAVITY } from './dimensions';
 import { blockerExtents, CASE_HALF, caseUnderside, wellHalfExtents } from './shape';
 
 export { wellHalfExtents };
@@ -110,6 +110,34 @@ class Builder {
     }
   }
 
+  /**
+   * One smooth surface through several loops in turn, all with the same number of points: a
+   * rounded edge. Unlike `band`, neighbouring strips share their points, so light runs across the
+   * whole of it without a crease.
+   */
+  sweep(rings: ReadonlyArray<{ loop: Loop; y: number; ao: number }>): void {
+    const start = this.positions.length / 3;
+    const n = rings[0].loop.length;
+    for (const { loop, y, ao } of rings) {
+      for (const [x, z] of loop) {
+        this.positions.push(x, y, z);
+        this.ao.push(ao);
+      }
+    }
+    // Rings run from the lower, outer one to the upper, inner one; loops run anticlockwise seen
+    // from above (roundedLoop), which makes this winding face outward and up.
+    for (let r = 0; r < rings.length - 1; r += 1) {
+      for (let i = 0; i < n; i += 1) {
+        const j = (i + 1) % n;
+        const a0 = start + r * n + i;
+        const a1 = start + r * n + j;
+        const b0 = a0 + n;
+        const b1 = a1 + n;
+        this.indices.push(a0, b0, a1, a1, b0, b1);
+      }
+    }
+  }
+
   /** A flat face from a shape, laid at height `y(z)`, facing up or down. */
   face(shape: Shape, y: (z: number) => number, up: boolean, ao: number): void {
     const flat = new ShapeGeometry(shape, 1);
@@ -211,19 +239,26 @@ export function createCaseGeometry(): CaseGeometry {
 
   // The hollow under the plate, where the circuit board and foam lie. Never seen with the board
   // together; it is the inside of the case once everything has been lifted out.
-  // The blocker stops under the circuit board, which is notched to pass it; below that the hollow
-  // is a plain rounded rectangle, and the case foam lies in it uncut.
-  const blockerBottom = -(PLATE.toPcb + PCB.thickness) - 0.2;
-  const hollow = roundedLoop(wellHx, wellHz, CASE.wellCornerRadius, WELL);
-  const { x0, x1, back } = blockerExtents();
-  const blockerFoot: Loop = [[x0, back], [x1, back], [x1, wellHz], [x0, wellHz]];
-  blasted.band(well, flat(0), 0.1, well, flat(blockerBottom), 0.12, true);
-  blasted.face(toShape(blockerFoot), flat(blockerBottom), false, 0.1);
-  blasted.band(hollow, flat(blockerBottom), 0.12, hollow, flat(CAVITY.floor), 0.14, true);
-  blasted.face(toShape(hollow), flat(CAVITY.floor), true, 0.22);
+  // The blocker is part of the case and stands on its floor, so every sheet that lies in the
+  // hollow, the case foam included, is notched to pass it (cutouts.ts).
+  blasted.band(well, flat(0), 0.1, well, flat(CAVITY.floor), 0.14, true);
+  blasted.face(toShape(well), flat(CAVITY.floor), true, 0.22);
 
-  // Machined chamfers: the outer top edge and the lip of the well.
-  polished.band(outer, flat(top - CASE.chamfer), 1, outerTopInset, flat(top), 1, false);
+  // The outer top edge is rounded over, not cut flat: a flat cut is one long mirror, and showed a
+  // lamp as a single hard white line down the whole side. The first and last steps are tiny so
+  // the round leaves the wall and meets the top without a visible crease.
+  const turns = [0, 1.5, 15, 30, 45, 60, 75, 88.5, 90].map((degrees) => (degrees * Math.PI) / 180);
+  polished.sweep(
+    turns.map((turn) => {
+      const inset = CASE.chamfer * (1 - Math.cos(turn));
+      return {
+        loop: roundedLoop(halfWidth - inset, halfDepth - inset, CASE.cornerRadius - inset, OUTER),
+        y: top - CASE.chamfer + CASE.chamfer * Math.sin(turn),
+        ao: 1,
+      };
+    }),
+  );
+  // The lip of the well keeps its small machined break.
   polished.band(wellLip, flat(top), 1, well, flat(top - CASE.wellChamfer), 0.8, true);
 
   const underside = new Builder();

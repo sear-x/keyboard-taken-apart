@@ -93,7 +93,7 @@ export async function createKeyboard(
 
   const colour = options.colours.case;
   const blasted = createMetalMaterial({ colour, roughness: 0.6, grain: 0.9, occlusion: true, well: true, tint: true, name: 'case blasted' });
-  const polished = createMetalMaterial({ colour, roughness: 0.2, grain: 0, occlusion: true, well: true, tint: true, name: 'case chamfer' });
+  const polished = createMetalMaterial({ colour, roughness: 0.36, grain: 0, occlusion: true, well: true, tint: true, name: 'case edge' });
   const shellGroup = new Group();
   shellGroup.name = 'case';
   shellGroup.add(new Mesh(shell.blasted, blasted), new Mesh(shell.polished, polished), new Mesh(shell.underside, blasted));

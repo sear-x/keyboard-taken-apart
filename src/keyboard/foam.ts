@@ -1,10 +1,10 @@
-import { Mesh, type BufferGeometry, type Path } from 'three';
+import { Mesh, Shape, Vector2, type BufferGeometry, type Path } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { blockerNotch, blockNotches, frontNotches, keyHoles, STABILISED } from './cutouts';
 import { CASE_FOAM, PCB, PE_FOAM, PLATE, PLATE_FOAM, STABILISER, UNIT } from './dimensions';
 import { FIELD, KEYS, ROWS } from './layout';
 import { createFoamMaterial } from './materials';
-import { bandOutline, createSheetGeometry, notchedOutline, polygonHole, rectHole, rectOutline, roundHole } from './sheet';
+import { bandOutline, createSheetGeometry, notchedOutline, polygonHole, rectHole, roundHole } from './sheet';
 
 /**
  * The three foams of the real board (DECISIONS.md D-100), each cut as its maker's drawing shows.
@@ -98,7 +98,16 @@ const overlaps = (a: readonly number[], b: readonly number[], margin: number) =>
  */
 export function createCaseFoam(): Mesh {
   const { halfWidth, back, front, cornerRadius, window, cable, corner, round } = CASE_FOAM;
-  const outline = rectOutline(-halfWidth, back, halfWidth, front, cornerRadius);
+  // Its front edge is slotted for what stands on the case floor there: the blocker and the ledges
+  // under the two front mounting blocks. Uncut, it ran straight through all three.
+  const middle = (back + front) / 2;
+  const centred = notchedOutline({
+    hx: halfWidth,
+    hz: (front - back) / 2,
+    cornerRadius,
+    front: [blockerNotch(front), ...blockNotches(front).front],
+  });
+  const outline = new Shape(centred.getPoints(3).map((point) => new Vector2(point.x, point.y + middle)));
 
   // The cable's opening is a T: a bar along the back and a stem toward the middle.
   const [bx0, bz0, bx1, bz1] = cable.bar;

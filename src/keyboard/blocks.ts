@@ -3,8 +3,13 @@ import {
   BufferAttribute,
   BufferGeometry,
   Color,
+  CurvePath,
   CylinderGeometry,
+  LineCurve3,
   MeshStandardMaterial,
+  QuadraticBezierCurve3,
+  TubeGeometry,
+  Vector3,
 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { addFill } from '../opening/fill';
@@ -45,6 +50,52 @@ export function taper(
   geometry.rotateY(Math.PI / 4);
   geometry.computeVertexNormals();
   geometry.translate(x, y + height / 2, z);
+  return paint(geometry, colour);
+}
+
+/**
+ * A box whose top is a different size from its base, both centred on (x, z): a moulded part with
+ * draft on its sides, or the bevelled end of one. Base at height `y`.
+ */
+export function frustum(
+  base: readonly [width: number, depth: number],
+  top: readonly [width: number, depth: number],
+  height: number,
+  x: number,
+  y: number,
+  z: number,
+  colour: number,
+): BufferGeometry {
+  const geometry = new BoxGeometry(1, height, 1).toNonIndexed();
+  const position = geometry.attributes.position;
+  for (let i = 0; i < position.count; i += 1) {
+    const [width, depth] = position.getY(i) > 0 ? top : base;
+    position.setX(i, position.getX(i) * width);
+    position.setZ(i, position.getZ(i) * depth);
+  }
+  geometry.computeVertexNormals();
+  geometry.translate(x, y + height / 2, z);
+  return paint(geometry, colour);
+}
+
+/**
+ * A round wire bent through the given points, each corner turned on a small radius as a wire
+ * bender leaves it. The ends are left open: they are always inside another part.
+ */
+export function wire(points: ReadonlyArray<readonly [number, number, number]>, radius: number, bend: number, colour: number): BufferGeometry {
+  const corners = points.map(([x, y, z]) => new Vector3(x, y, z));
+  const path = new CurvePath<Vector3>();
+  let from = corners[0];
+  for (let i = 1; i < corners.length - 1; i += 1) {
+    const corner = corners[i];
+    const before = corner.clone().add(corners[i - 1].clone().sub(corner).setLength(bend));
+    const after = corner.clone().add(corners[i + 1].clone().sub(corner).setLength(bend));
+    path.add(new LineCurve3(from, before));
+    path.add(new QuadraticBezierCurve3(before, corner, after));
+    from = after;
+  }
+  path.add(new LineCurve3(from, corners[corners.length - 1]));
+  const geometry = new TubeGeometry(path, Math.max(24, Math.round(path.getLength() * 1.2)), radius, 10, false);
   return paint(geometry, colour);
 }
 
