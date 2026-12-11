@@ -24,12 +24,12 @@ export interface SwitchLook {
 }
 
 export const SWITCH_LOOKS = {
-  /** Black nylon top, black "ink" bottom, black stem, black spring. */
+  /** Dark housings in two tones, a bone stem and a gold spring, so each part tells from the next. */
   'black': {
-    top: { colour: 0x303236, clear: 0 },
-    bottom: { colour: 0x18191b, clear: 0 },
-    stem: 0x45484d,
-    spring: 0x2b2c2f,
+    top: { colour: 0x2b2d33, clear: 0 },
+    bottom: { colour: 0x15161a, clear: 0 },
+    stem: 0xe4dfd2,
+    spring: 0xc8a55a,
     contacts: 0xc8a55a,
   },
   /**

@@ -67,7 +67,7 @@ export function createPlate(): Plate {
   const shade = { value: 1 };
 
   const material = new MeshStandardMaterial({
-    color: 0xb2b5b8,
+    color: 0xd3bd8c,
     metalness: 1,
     // Blasted and anodised: a soft, wide highlight broken by a fine grain. Smooth enough to carry
     // a moving highlight; at 0.5 it was an even matte grey and read as card (M3 review, finding 8).

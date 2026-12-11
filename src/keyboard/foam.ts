@@ -30,7 +30,7 @@ export function createPlateFoam(): Mesh {
   ];
   const mesh = new Mesh(
     createSheetGeometry(outline, holes, PLATE_FOAM.thickness, hx, hz),
-    createFoamMaterial({ colour: 0x2b2c2f, cells: 1.8, depth: 0.9, name: 'plate foam' }),
+    createFoamMaterial({ colour: 0x23262d, cells: 1.8, depth: 0.9, name: 'plate foam' }),
   );
   mesh.position.y = -PLATE.thickness;
   mesh.name = 'plate foam';
@@ -79,7 +79,7 @@ export function thinSheetSteps(): Array<() => Mesh | null> {
   const finish = (): Mesh => {
     const geometry = mergeGeometries(strips);
     for (const part of strips) part.dispose();
-    const mesh = new Mesh(geometry, createFoamMaterial({ colour: 0xdedfdc, cells: 2.2, depth: 0.35, name: 'thin foam sheet' }));
+    const mesh = new Mesh(geometry, createFoamMaterial({ colour: 0xe7e1d3, cells: 2.2, depth: 0.35, name: 'thin foam sheet' }));
     mesh.position.y = -PLATE.toPcb + PE_FOAM.thickness;
     mesh.name = 'thin foam sheet';
     return mesh;
@@ -132,7 +132,7 @@ export function createCaseFoam(): Mesh {
 
   const mesh = new Mesh(
     createSheetGeometry(outline, holes, CASE_FOAM.thickness, halfWidth, front),
-    createFoamMaterial({ colour: 0x34363a, cells: 1.0, depth: 1.2, name: 'case foam' }),
+    createFoamMaterial({ colour: 0x2a2e36, cells: 1.0, depth: 1.2, name: 'case foam' }),
   );
   mesh.position.y = -(PLATE.toPcb + PCB.thickness + CASE_FOAM.gap);
   mesh.name = 'case foam';

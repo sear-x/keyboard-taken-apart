@@ -188,7 +188,7 @@ const FILL_STRENGTH = 0.7;
 
 /** No shadows of its own: it only ever adds an edge. */
 function createRimLight(): DirectionalLight {
-  const rim = new DirectionalLight(0xe2ebff, 1.1);
+  const rim = new DirectionalLight(0xdfe9ff, 1.5);
   rim.position.set(300, 170, -330);
   return rim;
 }

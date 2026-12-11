@@ -18,11 +18,11 @@ import { CASE_HALF, caseUnderside } from './shape';
  * Shapes only, as lists to be merged into the layer each belongs to. Millimetres, plate's frame.
  */
 export const HARDWARE_COLOURS = {
-  stabiliserHousing: 0x2c2e32,
-  stabiliserStem: 0x73777d,
+  stabiliserHousing: 0x26282e,
+  stabiliserStem: 0xcfc9bb,
   hollow: 0x0d0d0f,
   steel: 0xb9bcc0,
-  darkSteel: 0x5c5f63,
+  darkSteel: 0x565a61,
   rubber: 0x1a1a1c,
 } as const;
 

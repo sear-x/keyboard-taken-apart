@@ -25,7 +25,7 @@ export function fadeAt(screens: number, [from, to]: readonly [number, number]): 
 export function fadeFirstScreen(): void {
   // The whole foot of the first screen: the line about typing and the colour choices.
   const hint = document.querySelector<HTMLElement>('.hero-foot');
-  const title = [...document.querySelectorAll<HTMLElement>('.hero h1, .hero .hero-note')];
+  const title = [...document.querySelectorAll<HTMLElement>('.hero .eyebrow, .hero h1, .hero .hero-note')];
   if (!hint && title.length === 0) return;
 
   let lastHint = 1;

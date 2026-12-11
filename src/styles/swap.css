@@ -1,57 +1,57 @@
 /*
- * "Every switch pulls out", the last screen, and the closing credit under it.
+ * "Every switch pulls out", the last screen, and the closing line under it.
  *
  * One screen tall and not pinned: the page simply scrolls into it and ends, so it can never hold
- * the scroll. The board is whole here and sits in the middle; the words are at the top, the
- * credit at the bottom. Their opacity follows the scroll and is written from the scene
- * (src/swap/section.ts).
+ * the scroll. The board is whole here and sits in the middle; the words are at the top. Their
+ * opacity follows the scroll and is written from the scene (src/swap/section.ts).
  */
 .swap {
   padding: var(--gutter);
 }
 
+.swap .eyebrow {
+  margin-bottom: 0.9rem;
+}
+
 .swap h2 {
-  margin: 0 0 0.5rem;
-  max-width: 20ch;
-  font-size: clamp(1.25rem, 1rem + 1vw, 1.75rem);
-  font-weight: 600;
-  line-height: 1.1;
-  letter-spacing: -0.015em;
+  margin-bottom: 1rem;
 }
 
 .swap-words > p + p {
-  margin-top: 0.5rem;
+  margin-top: 0.6rem;
 }
 
 .swap-hint {
   color: var(--ink);
-  font-weight: 600;
 }
 
 .swap-status {
-  margin-top: 0.75rem;
+  margin-top: 0.9rem;
   min-height: 3em;
-  font-size: 0.875rem;
+  font-size: 0.8125rem;
 }
 
+/* The one button on the page: a pill in the accent colour. */
 .swap-button {
-  margin-top: 0.75rem;
-  min-height: 2.75rem;
-  padding: 0 1.1rem;
-  /* Filled: an outline with clear middle read as switched off (owner's testing after M4, item 11). */
-  border: 1.5px solid var(--ink);
-  border-radius: 0.5rem;
-  background: var(--ink);
-  color: var(--page);
-  font: inherit;
-  font-weight: 600;
+  margin-top: 1.1rem;
+  min-height: 2.875rem;
+  padding: 0 1.4rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
   cursor: pointer;
   touch-action: manipulation;
   -webkit-user-select: none;
   user-select: none;
   transition:
-    transform 120ms cubic-bezier(0.23, 1, 0.32, 1),
-    opacity 150ms cubic-bezier(0.23, 1, 0.32, 1),
+    transform 120ms var(--ease),
+    opacity 150ms var(--ease),
     visibility 0s;
 }
 
@@ -61,20 +61,23 @@
 
 /*
  * Before the section is reached there is nothing to pull: the button is not there to press. It
- * goes and comes with the line above it, in the same 150 ms, not at a stroke beside a line that
- * fades (animation review, D-139).
+ * goes and comes with the line above it, in the same time, not at a stroke beside a line that fades.
  */
 .swap-button:disabled {
   opacity: 0;
   visibility: hidden;
   transition:
-    opacity 150ms cubic-bezier(0.23, 1, 0.32, 1),
+    opacity 150ms var(--ease),
     visibility 0s 150ms;
 }
 
 @media (hover: hover) and (pointer: fine) {
   .swap-button:not(:disabled):hover {
-    opacity: 0.86;
+    transform: translateY(-1px);
+  }
+
+  .swap-button:not(:disabled):active {
+    transform: scale(0.97);
   }
 }
 
@@ -85,7 +88,7 @@
  */
 .swap-hint,
 .swap-status {
-  transition: opacity 150ms cubic-bezier(0.23, 1, 0.32, 1);
+  transition: opacity 150ms var(--ease);
 }
 
 .swap:not([data-live]) .swap-hint,
@@ -112,14 +115,15 @@
 [data-apart='live'] .swap {
   min-height: 100vh;
   min-height: 100svh;
-  /* Room at the bottom for the credit, which lies over the end of this screen. */
-  padding-bottom: calc(var(--gutter) + var(--credit-space, 6rem));
+  padding-top: calc(var(--gutter) * 0.8);
+  /* Room at the bottom for the closing line, which lies over the end of this screen. */
+  padding-bottom: calc(var(--gutter) + var(--credit-space, 3rem));
   /* The words sit over the canvas and must not take presses meant for the keys. */
   pointer-events: none;
 }
 
 [data-apart='live'] .swap-words {
-  max-width: 30rem;
+  max-width: 27rem;
   /* Until the scene says otherwise (it writes the opacity as the screen scrolls in). */
   opacity: 0;
 }
@@ -129,25 +133,88 @@
   pointer-events: auto;
 }
 
-/* The closing credit: small, plain, at the foot of the page. */
+/*
+ * The closing line. The page ends on the board, so nothing long may lie there: one short line and
+ * a button. The small print itself is in a panel of its own, with its own solid surface, opened
+ * by that button, so at no window size does it rest on the board.
+ */
 .credit {
   position: relative;
   z-index: 1;
-  padding: 0 var(--gutter) calc(var(--gutter) * 0.6 + env(safe-area-inset-bottom, 0px));
-  font-size: 0.8125rem;
-  line-height: 1.45;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0 var(--gutter) calc(var(--gutter) * 0.55 + env(safe-area-inset-bottom, 0px));
+  pointer-events: none;
 }
 
-.credit p {
-  max-width: 44rem;
+.credit > * {
+  pointer-events: auto;
+}
+
+.credit-line {
+  max-width: none;
   color: var(--ink-soft);
 }
 
-.credit p + p {
-  margin-top: 0.35rem;
+.credit-open {
+  flex: none;
+  min-height: 2.75rem;
+  padding: 0 1.1rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  transition: border-color 150ms var(--ease);
 }
 
-/* With the picture, the credit lies over the bottom of the last screen instead of after it, so the page ends on the board. */
+@media (hover: hover) and (pointer: fine) {
+  .credit-open:hover {
+    border-color: var(--ink-soft);
+  }
+}
+
+/* The panel: the browser's own popover, so Esc and a click outside close it. */
+.credit-panel {
+  inset: auto var(--gutter) calc(var(--gutter) * 0.55 + 3.6rem) auto;
+  width: min(25rem, calc(100vw - 2 * var(--gutter)));
+  margin: 0;
+  padding: 1.4rem 1.5rem 1.5rem;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: var(--panel);
+  color: var(--ink);
+  box-shadow: 0 1.5rem 4rem rgb(0 0 0 / 0.45);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
+.credit-panel .label {
+  margin-bottom: 0.8rem;
+  color: var(--ink);
+}
+
+.credit-panel p + p {
+  margin-top: 0.6rem;
+}
+
+.credit-panel:popover-open {
+  animation: panel-in 180ms var(--ease);
+}
+
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+/* With the picture, the closing line lies over the bottom of the last screen instead of after it, so the page ends on the board. */
 [data-apart='live'] .credit {
   position: absolute;
   left: 0;
@@ -155,7 +222,11 @@
   bottom: 0;
 }
 
-/* On a narrow screen the board needs the room: what happened is said to screen readers only (it can be seen), and the credit is set smaller. */
+/*
+ * On a narrow screen the board needs the room. What happened is said to screen readers only (it
+ * can be seen); the words are set a size smaller; the closing sentence steps aside and the button
+ * to the small print stays.
+ */
 @media (max-width: 47.99rem) {
   [data-apart='live'] .swap-status {
     position: absolute;
@@ -167,13 +238,35 @@
     clip-path: inset(50%);
   }
 
-  .credit {
-    font-size: 0.75rem;
+  [data-apart='live'] .swap h2 {
+    margin-bottom: 0.6rem;
+  }
+
+  [data-apart='live'] .swap-words {
+    font-size: 0.8125rem;
+  }
+
+  [data-apart='live'] .swap-button {
+    margin-top: 0.7rem;
+  }
+
+  [data-apart='live'] .credit {
+    justify-content: flex-end;
+  }
+
+  [data-apart='live'] .credit-line {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .swap-button {
+  .swap-button,
+  .credit-panel:popover-open {
     transition: none;
+    animation: none;
   }
 }

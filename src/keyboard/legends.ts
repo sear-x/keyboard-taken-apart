@@ -16,7 +16,7 @@ export interface LegendAtlas {
   drawn: boolean;
 }
 
-export const LEGEND_FONT = 'Barlow';
+export const LEGEND_FONT = 'Geist Variable';
 export const LEGEND_WEIGHT = 600;
 /** What to hand `document.fonts.load` / `.check` to ask for the legend face. */
 export const LEGEND_FONT_QUERY = `${LEGEND_WEIGHT} 32px ${LEGEND_FONT}`;
@@ -49,8 +49,8 @@ const TYPE = {
   word: 3.05,
   wordLeft: 2.1,
   arrow: 4.4,
-  /** Barlow's capital height as a fraction of its font size. */
-  capRatio: 0.7,
+  /** Geist's capital height as a fraction of its font size. */
+  capRatio: 0.71,
 } as const;
 
 interface Cell {

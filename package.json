@@ -10,13 +10,15 @@
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
-    "@fontsource-variable/instrument-sans": "^5.3.1",
-    "@fontsource/barlow": "^5.3.1",
+    "@fontsource-variable/geist": "^5.3.1",
+    "@fontsource-variable/geist-mono": "^5.3.1",
+    "@fontsource/instrument-serif": "^5.3.1",
     "three": "^0.187.0"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
     "@types/three": "^0.187.0",
+    "lil-gui": "^0.21.0",
     "typescript": "^7.0.2",
     "vite": "^8.4.2"
   },

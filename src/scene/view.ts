@@ -49,6 +49,26 @@ export interface Pose {
 /** A long lens, as product photographs use: little perspective distortion. */
 export const LENS = { fov: 20, near: 20, far: 4000 } as const;
 
+/**
+ * Where the board sits on the two screens whose words share the screen with it: how much of the
+ * screen's half-width and half-height it may use, and how far the picture is moved down and to the
+ * right (fractions of the screen). The first screen keeps the board below the big title; the last
+ * keeps it below and beside the words.
+ *
+ * These are tuned by eye on the slider panel in the dev server (app/tune.ts), which changes this
+ * object while the page runs; the numbers here are what was settled on.
+ */
+export const FRAMING = {
+  first: {
+    wide: { fill: [0.84, 0.54] as [number, number], shiftDown: 0.1, shiftRight: 0 },
+    tall: { fill: [0.86, 0.66] as [number, number], shiftDown: 0.045, shiftRight: 0 },
+  },
+  last: {
+    wide: { fill: [0.72, 0.58] as [number, number], shiftDown: 0.09, shiftRight: 0.11 },
+    tall: { fill: [0.9, 0.6] as [number, number], shiftDown: 0.1, shiftRight: 0 },
+  },
+};
+
 /** Screens taller than this shape get the phone framing. */
 export const isPortrait = (aspect: number): boolean => aspect < 0.8;
 
@@ -81,8 +101,8 @@ export function poseFor(view: ViewName, aspect: number, subject: Subject): Pose 
     default:
       return isPortrait(aspect)
         ? // Between the title at the top and the line and colour choices at the bottom.
-          { yaw: 80, pitch: 52, target: [0, 16, 0], distance: 'fit', fill: [0.86, 0.72], shiftDown: 0.015 }
-        : { ...base, yaw: 24, pitch: 36, target: [0, 16, 0], distance: 'fit' };
+          { yaw: 80, pitch: 52, target: [0, 16, 0], distance: 'fit', ...FRAMING.first.tall }
+        : { yaw: 24, pitch: 36, target: [0, 16, 0], distance: 'fit', ...FRAMING.first.wide };
   }
 }
 
@@ -312,8 +332,8 @@ export function apartLiftScale(aspect: number): number {
  */
 export function swapPose(aspect: number): Pose {
   return isPortrait(aspect)
-    ? { yaw: 74, pitch: 38, target: [0, 24, 0], distance: 'fit', fill: [0.9, 0.66], shiftDown: 0.085 }
-    : { yaw: 22, pitch: 27, target: [0, 24, 0], distance: 'fit', fill: [0.74, 0.62], shiftDown: 0.07, shiftRight: 0.1 };
+    ? { yaw: 74, pitch: 38, target: [0, 24, 0], distance: 'fit', ...FRAMING.last.tall }
+    : { yaw: 22, pitch: 27, target: [0, 24, 0], distance: 'fit', ...FRAMING.last.wide };
 }
 
 const fromView = createSolvedView();

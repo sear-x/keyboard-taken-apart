@@ -178,9 +178,9 @@ export function createPartMetal(name: string, roughness: number): MeshStandardMa
 }
 
 export const PART_COLOURS = {
-  blackPlastic: 0x1d1e21,
+  blackPlastic: 0x1a1b1f,
   steel: 0xb9bcc0,
   brass: 0xc9a660,
   gold: 0xc8a55a,
-  cream: 0xd9d3c2,
+  cream: 0xe4dfd2,
 } as const;

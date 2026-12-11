@@ -69,7 +69,7 @@ export function createApartSection(options: ApartOptions): ApartSection | null {
 
   const scroll = createHoldScroll(element, pinned, requestFrame);
   const follow = createFollow();
-  const labels = createLabels(list, element.querySelector<HTMLElement>('h2'), requestFrame);
+  const labels = createLabels(list, element.querySelector<HTMLElement>('.apart-head'), requestFrame);
   const lineOpacities = new Array<number>(LINE_COUNT).fill(0);
   const light = rig.claim();
 

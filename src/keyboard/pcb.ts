@@ -42,13 +42,13 @@ function drawBoard(hx: number, hz: number): { colour: CanvasTexture; surface: Ca
   const s = surface.ctx;
 
   // Matte black solder mask. In the surface picture green is roughness and blue is metalness.
-  c.fillStyle = '#111413';
+  c.fillStyle = '#0e1730';
   c.fillRect(-hx, -hz, hx * 2, hz * 2);
   s.fillStyle = 'rgb(0,200,0)';
   s.fillRect(-hx, -hz, hx * 2, hz * 2);
 
   // Tracks: copper under the mask shows as a slightly paler, slightly glossier line.
-  c.strokeStyle = '#1d2321';
+  c.strokeStyle = '#1c2a55';
   s.strokeStyle = 'rgb(0,165,0)';
   for (const ctx of [c, s]) {
     ctx.lineWidth = 0.4;

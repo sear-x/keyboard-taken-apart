@@ -5,8 +5,8 @@ import { weightScrews } from './hardware';
 import { PLUG } from './pcb';
 import { CASE_HALF, wellHalfExtents } from './shape';
 
-const BLOCK_COLOUR = 0xc9cac6;
-const USB_BOARD_COLOUR = 0x15201b;
+const BLOCK_COLOUR = 0xe2dccd;
+const USB_BOARD_COLOUR = 0x0f1830;
 
 /**
  * What is fixed inside the case, seen once everything has been lifted out (DECISIONS.md D-100):

@@ -5,27 +5,22 @@
  * laid out like any other text. The rules under [data-apart='live'] apply only while the scene is
  * running: the section becomes two and a half screens tall with a block that sticks to the top,
  * so the page scrolls through one and a half screens while the board stays put and separates.
- * That is the longest hold the brief allows. Scrolling is the browser's own throughout.
+ * Scrolling is the browser's own throughout.
  */
 .apart {
   padding: var(--gutter);
 }
 
-.apart h2 {
-  margin: 0;
-  max-width: 20ch;
-  font-size: clamp(1.25rem, 1rem + 1vw, 1.75rem);
-  font-weight: 600;
-  line-height: 1.1;
-  letter-spacing: -0.015em;
+.apart-head .eyebrow {
+  margin-bottom: 0.9rem;
 }
 
 .apart-list {
   list-style: none;
-  margin: 1.5rem 0 0;
+  margin: 2.5rem 0 0;
   padding: 0;
   display: grid;
-  gap: 1rem;
+  gap: 1.25rem;
 }
 
 .apart-list li {
@@ -33,10 +28,16 @@
   color: var(--ink-soft);
 }
 
+/* A layer's name: a label, in the mono voice. */
 .apart-list strong {
   display: block;
+  margin-bottom: 0.2rem;
+  font-family: var(--mono);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
   color: var(--ink);
-  font-weight: 600;
 }
 
 [data-apart='live'] .apart {
@@ -50,9 +51,19 @@
   top: 0;
   height: 100vh;
   height: 100svh;
-  padding: var(--gutter);
+  padding: calc(var(--gutter) * 0.8) var(--gutter) var(--gutter);
   /* The text sits over the canvas and must not take presses meant for the scene. */
   pointer-events: none;
+}
+
+/*
+ * Beside the stack the left of the screen belongs to the eight lines, which follow their layers up
+ * to the top. The heading stands clear of them, at the foot of the screen, like a plate's caption.
+ */
+[data-apart='live'][data-apart-lines='column'] .apart-head {
+  position: absolute;
+  left: var(--gutter);
+  bottom: var(--gutter);
 }
 
 [data-apart='live'] .apart-list {
@@ -63,78 +74,96 @@
 /*
  * Each line is placed beside its layer by a transform written from the scene (src/apart/labels.ts),
  * and is invisible until its layer starts to lift. Only transform and opacity ever change.
+ * In the column the line ends at its layer: right-aligned, with a short rule reaching toward the
+ * part it names, like a callout on a drawing.
  */
 [data-apart='live'] .apart-list li {
   position: absolute;
   top: 0;
   left: 0;
-  width: min(26rem, 29vw);
+  width: min(21rem, 27vw);
   opacity: 0;
   text-align: right;
-  line-height: 1.35;
-}
-
-/*
- * In the column there are eight lines to fit beside eight layers, so each is set a size smaller
- * with its name leading the sentence on the same line.
- */
-[data-apart='live'][data-apart-lines='column'] .apart-list li {
-  font-size: 0.875rem;
+  font-size: 0.8125rem;
+  line-height: 1.38;
 }
 
 [data-apart='live'][data-apart-lines='column'] .apart-list strong {
-  display: inline;
-  margin-right: 0.4em;
+  color: var(--accent);
+}
+
+[data-apart='live'][data-apart-lines='column'] .apart-list li::after {
+  content: '';
+  position: absolute;
+  top: 0.4rem;
+  right: -17px;
+  width: 11px;
+  height: 1px;
+  background: var(--accent);
 }
 
 /*
  * Stacked: a tall screen, or any screen where the column of eight would not fit (the scene decides
  * and sets data-apart-lines; src/apart/labels.ts). All eight lines share one place at the bottom
- * and are shown one at a time, each giving way to the next as its layer comes free.
+ * and are shown one at a time, each giving way to the next as its layer comes free. With the
+ * place to itself, the name is set in the serif, large.
  */
 [data-apart='live'][data-apart-lines='one'] .apart-list li {
   top: auto;
   bottom: calc(var(--gutter) + env(safe-area-inset-bottom, 0px));
   left: var(--gutter);
   width: calc(100% - 2 * var(--gutter));
-  max-width: 24rem;
+  max-width: 23rem;
   text-align: left;
+  font-size: 0.9375rem;
   /*
    * Switched on and off from the scene. The line leaving goes quickly and the line arriving
    * waits for it, so two sentences are never legible on top of each other; a line passed in a
    * fast flick is switched off again before its wait is over and never shows at all.
    */
-  transition: opacity 100ms cubic-bezier(0.23, 1, 0.32, 1);
+  transition: opacity 100ms var(--ease);
+}
+
+[data-apart='live'][data-apart-lines='one'] .apart-list strong {
+  margin-bottom: 0.35rem;
+  font-family: var(--serif);
+  font-size: clamp(1.9rem, 8vw, 2.6rem);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  text-transform: none;
 }
 
 [data-apart='live'][data-apart-lines='one'] .apart-list li[data-shown],
 .apart-mark[data-shown] {
-  transition: opacity 180ms cubic-bezier(0.23, 1, 0.32, 1) 80ms;
+  transition: opacity 180ms var(--ease) 80ms;
 }
 
 /*
- * Stacked, the words are a long way from the part. A short mark in the accent colour sits at the
- * end of the layer being described, and the same mark sits before its name.
+ * Stacked, the words are a long way from the part. A lit dot in the accent colour sits at the end
+ * of the layer being described, and the same dot sits before its name.
  */
 .apart-mark {
   position: absolute;
-  top: -1.5px;
-  left: 0;
-  width: 12px;
-  height: 3px;
-  border-radius: 1.5px;
+  top: -4px;
+  left: 2px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
   background: var(--accent);
+  box-shadow: 0 0 10px var(--accent);
   opacity: 0;
-  transition: opacity 100ms cubic-bezier(0.23, 1, 0.32, 1);
+  transition: opacity 100ms var(--ease);
 }
 
 [data-apart='live'][data-apart-lines='one'] .apart-list strong::before {
   content: '';
   display: inline-block;
-  width: 12px;
-  height: 3px;
-  margin-right: 0.5em;
-  border-radius: 1.5px;
+  width: 8px;
+  height: 8px;
+  margin-right: 0.45em;
+  border-radius: 50%;
   background: var(--accent);
-  vertical-align: middle;
+  box-shadow: 0 0 10px var(--accent);
+  vertical-align: 0.22em;
 }

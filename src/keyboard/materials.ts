@@ -19,14 +19,14 @@ const NO_WAVE = { value: new Float32Array([0, 0, 0, 1]) };
 export type CaseFinish = 'graphite' | 'pebble' | 'silver';
 
 export const CASE_COLOURS: Record<CaseFinish, number> = {
-  graphite: 0x33363a,
-  pebble: 0x5d6063,
-  silver: 0xd2d4d5,
+  graphite: 0x2b2d31,
+  pebble: 0x6a6d72,
+  silver: 0xcfd2d6,
 };
 
 export { COLOURWAYS, type Colourway } from './colourways';
 
-export const CAP_INK = { dark: 0x2a2826, light: 0xf1eadb } as const;
+export const CAP_INK = { dark: 0x1d1e22, light: 0xf4f1e8 } as const;
 
 /**
  * A change of case colour crosses the case as a front, in step with the keycaps changing

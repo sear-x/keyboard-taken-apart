@@ -1,5 +1,7 @@
-import '@fontsource/barlow/latin-400.css';
-import '@fontsource/barlow/latin-600.css';
+import '@fontsource/instrument-serif/latin-400.css';
+import '@fontsource/instrument-serif/latin-400-italic.css';
+import '@fontsource-variable/geist/wght.css';
+import '@fontsource-variable/geist-mono/wght.css';
 import './styles/tokens.css';
 import './styles/base.css';
 import './styles/type.css';
@@ -43,8 +45,6 @@ function start(): void {
   const look = readLook();
   root.dataset.page = look.page;
   root.dataset.view = look.view;
-  // The typeface of the page direction that lost the comparison: review builds only.
-  if (__REVIEW__ && look.page === 'warm') void import('@fontsource-variable/instrument-sans');
 
   const capture = isCapture();
   const surface = createSurface(canvas, capture);
@@ -92,10 +92,13 @@ function start(): void {
   // The colour choices. A choice made before the board exists is what the board is built in.
   let hero: Hero | null = null;
   let colourway: Colourway = look.caps;
+  // Each colourway brings its own room: the page's colours follow this (styles/tokens.css).
+  root.dataset.colourway = colourway;
   const pickerHost = document.querySelector<HTMLElement>('.colours');
   if (pickerHost && look.view === 'hero') {
     const picker = createPicker(pickerHost, colourway, (name, x, y) => {
       colourway = name;
+      root.dataset.colourway = name;
       hero?.setColourway(name, x, y, true);
     });
     undo.push(() => picker.dispose());
@@ -123,6 +126,8 @@ function start(): void {
   );
 
   wake = capture ? loop.redraw : loop.invalidate;
+  // The framing sliders: dev server only, never in the real site (app/tune.ts).
+  if (__REVIEW__ && !capture) void import('./app/tune').then((tune) => tune.openFramingPanel(() => wake()));
   undo.push(() => loop.stop());
   // A new canvas size clears the canvas, so the new frame is drawn at once, before the browser can
   // show the empty one (M2 review, finding 16).

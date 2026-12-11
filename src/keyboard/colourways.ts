@@ -1,10 +1,10 @@
 /**
- * The colourways a visitor can choose on the first screen (owner's round after M4, item 2;
- * DECISIONS.md D-121). Plain numbers and words, no 3D library: the picker on the page and the
- * board both read this.
+ * The colourways a visitor can choose on the first screen. Plain numbers and words, no 3D
+ * library: the picker on the page and the board both read this.
  *
- * Each is a combination keyboard people actually build, described by what it looks like and not
- * by any maker's name for it. A colourway is the keycaps and the case that suits them.
+ * A colourway is the keycaps and the case that suits them, described by what it looks like and
+ * not by any maker's name for it. Each also brings its own room: the page's colours for a
+ * colourway are in src/styles/tokens.css under the same name.
  */
 export interface ColourwayDef {
   /** What the picker calls it. */
@@ -18,40 +18,40 @@ export interface ColourwayDef {
 }
 
 export const COLOURWAYS = {
-  harbour: {
-    label: 'Cream and navy',
-    says: 'Cream letter keys, navy outer keys, a coral Esc. Mid-grey case.',
-    alpha: 0xe5e2d9,
-    mod: 0x27364f,
-    accent: 0xd0573d,
-    case: 0x5d6063,
+  signal: {
+    label: 'Graphite and orange',
+    says: 'Graphite letter keys with pale legends, black outer keys, an orange Esc. Silver case, in a dark blue room.',
+    alpha: 0x454a56,
+    mod: 0x1e2025,
+    accent: 0xf0562a,
+    case: 0xcfd2d6,
   },
-  classic: {
-    label: 'Beige and grey',
-    says: 'Beige letter keys, grey outer keys, a red Esc. Silver case.',
-    alpha: 0xe9e2d0,
-    mod: 0x8c8a84,
-    accent: 0xb8452f,
-    case: 0xd2d4d5,
+  moss: {
+    label: 'Sage and forest',
+    says: 'Sage green letter keys, deep forest outer keys, an ochre Esc. Dark green case, in a green room.',
+    alpha: 0x86a48c,
+    mod: 0x2b4637,
+    accent: 0xe0a436,
+    case: 0x2c3832,
   },
-  botanic: {
-    label: 'Cream and green',
-    says: 'Cream letter keys, dark green outer keys, an ochre Esc. Dark grey case.',
-    alpha: 0xe7e1d1,
-    mod: 0x2f4b40,
-    accent: 0xd29a3a,
-    case: 0x33363a,
+  wine: {
+    label: 'Oxblood and blush',
+    says: 'Oxblood letter keys with pale legends, blush outer keys, a saffron Esc. Rose-gold case, in a wine-red room.',
+    alpha: 0x7c2a2e,
+    mod: 0xedd9d0,
+    accent: 0xf2c14e,
+    case: 0xc9a08e,
   },
-  night: {
-    label: 'Charcoal',
-    says: 'Charcoal letter keys with pale legends, black outer keys, a yellow Esc. Dark grey case.',
-    alpha: 0x3f4247,
-    mod: 0x232529,
-    accent: 0xd4a72c,
-    case: 0x33363a,
+  chalk: {
+    label: 'Chalk and cobalt',
+    says: 'White letter keys, pale grey outer keys, a cobalt blue Esc. White case, in a bright paper room.',
+    alpha: 0xf2f0ea,
+    mod: 0xd3d0c8,
+    accent: 0x2444d8,
+    case: 0xe4e5e6,
   },
 } as const satisfies Record<string, ColourwayDef>;
 
 export type Colourway = keyof typeof COLOURWAYS;
 export const COLOURWAY_NAMES = Object.keys(COLOURWAYS) as Colourway[];
-export const DEFAULT_COLOURWAY: Colourway = 'harbour';
+export const DEFAULT_COLOURWAY: Colourway = 'signal';

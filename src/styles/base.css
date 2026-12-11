@@ -11,14 +11,19 @@ html {
 }
 
 body {
-  position: relative; /* the closing credit is placed against the end of the page (swap.css) */
+  position: relative; /* the closing line is placed against the end of the page (swap.css) */
   margin: 0;
   min-height: 100svh;
 }
 
+::selection {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
 /*
- * The backdrop: a lit paper sweep, fixed behind the canvas (its first rule is in index.html, so it
- * is there for the first frame).
+ * The room: a pool of light on the floor, fixed behind the canvas (its first rule is in
+ * index.html, so it is there for the first frame).
  */
 .backdrop {
   position: fixed;
@@ -28,6 +33,20 @@ body {
   z-index: 0;
   background: var(--sweep);
   pointer-events: none;
+}
+
+/*
+ * A fine grain over the room, as on paper or film. It breaks up the banding a dark gradient shows
+ * on most screens, and keeps the flat colour from looking like a blank screen.
+ */
+.backdrop::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 0.9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 220px 220px;
+  mix-blend-mode: overlay;
+  opacity: 0.22;
 }
 
 [data-stage='none'] .backdrop {
@@ -72,19 +91,46 @@ main {
   outline-offset: 3px;
 }
 
-/* The first screen. Title at the top, the keyboard in the middle, one hint at the bottom. */
+/*
+ * The first screen. The title is set very large across the top, with a short note in the far
+ * corner; the board has the middle to itself (the camera frames it below the title: FRAMING in
+ * src/scene/view.ts); one line and the colour choices sit along the bottom.
+ */
 .hero {
   min-height: 100svh;
-  padding: var(--gutter);
+  padding: calc(var(--gutter) * 0.8) var(--gutter) var(--gutter);
   display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   grid-template-rows: auto auto 1fr auto;
-  gap: 0.5rem;
-  /* The text sits over the canvas but must not swallow presses meant for the scene later. */
+  column-gap: 2rem;
+  /* The text sits over the canvas but must not swallow presses meant for the scene. */
   pointer-events: none;
 }
 
 .hero > * {
   pointer-events: auto;
+}
+
+.hero .eyebrow {
+  grid-column: 1 / -1;
+  margin-bottom: clamp(0.6rem, 1.6vh, 1.25rem);
+}
+
+.hero h1 {
+  grid-column: 1;
+  /* The serif's own side bearing: pulled back so the capital stands on the margin. */
+  margin-left: -0.04em;
+}
+
+.hero-note {
+  grid-column: 2;
+  grid-row: 2;
+  align-self: start;
+  width: min(19rem, 24vw);
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--line);
+  font-size: 0.9375rem;
+  line-height: 1.45;
 }
 
 /*
@@ -94,6 +140,7 @@ main {
  * opacity only. The hiding rule is repeated in index.html so nothing flashes before this file loads.
  */
 .hero-foot {
+  grid-column: 1 / -1;
   grid-row: 4;
   display: flex;
   flex-wrap: wrap;
@@ -108,10 +155,10 @@ main {
 [data-opening='done'] .hero-foot {
   opacity: 1;
   visibility: visible;
-  transition: opacity 300ms cubic-bezier(0.23, 1, 0.32, 1);
+  transition: opacity 300ms var(--ease);
 }
 
-/* No opening was played (review pictures of the board at rest), or no picture at all: simply there. */
+/* No opening was played (the board shown at rest), or no picture at all: simply there. */
 [data-opening='off'] .hero-foot,
 [data-stage='none'] .hero-foot {
   opacity: 1;
@@ -119,14 +166,79 @@ main {
 }
 
 .hero-hint {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  max-width: 24rem;
   color: var(--ink);
-  font-weight: 600;
-  max-width: 30rem;
+  line-height: 1.35;
+}
+
+/* A small key drawn beside the line about typing: it goes down, over and over, like a hint. */
+.hero-hint::before {
+  content: '';
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid var(--line);
+  border-bottom-width: 4px;
+  border-radius: 0.45rem;
+  background: var(--surface);
+  animation: tap 2.4s var(--ease) infinite;
+}
+
+@keyframes tap {
+  0%,
+  62%,
+  100% {
+    transform: translateY(0);
+    border-bottom-width: 4px;
+  }
+  74% {
+    transform: translateY(3px);
+    border-bottom-width: 1px;
+  }
 }
 
 /* Without the picture there is nothing to type on. */
 [data-stage='none'] .hero-hint {
   display: none;
+}
+
+/* Narrow: one column. The note goes under the title, short and small. */
+@media (max-width: 47.99rem) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto auto 1fr auto;
+  }
+
+  .hero h1 {
+    font-size: clamp(2.5rem, 12.5vw, 4.5rem);
+  }
+
+  .hero-note {
+    grid-column: 1;
+    grid-row: 3;
+    width: auto;
+    max-width: 20rem;
+    margin-top: 0.7rem;
+    padding-top: 0;
+    border-top: 0;
+    font-size: 0.8125rem;
+    line-height: 1.4;
+  }
+
+  .hero-foot {
+    grid-row: 5;
+  }
+
+  .hero-hint {
+    font-size: 0.8125rem;
+  }
+
+  .hero-hint::before {
+    display: none;
+  }
 }
 
 /*
@@ -165,9 +277,15 @@ main {
   white-space: nowrap;
 }
 
-/* Close-up views exist for review pictures only; the page text would sit across them. */
+/* Close-up views exist for dev pictures only; the page text would sit across them. */
 [data-view]:not([data-view='hero']) main,
 [data-view]:not([data-view='hero']) .hero-foot,
 [data-view]:not([data-view='hero']) footer {
   visibility: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-hint::before {
+    animation: none;
+  }
 }

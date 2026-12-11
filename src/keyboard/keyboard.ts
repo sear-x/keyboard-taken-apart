@@ -101,7 +101,7 @@ export async function createKeyboard(
   // Real brass is a pale, greyish gold. The satin finish carries fine straight tool lines.
   const brass = createMetalMaterial({
     // Paler and less green than before: against this grey room the old colour read as olive.
-    colour: 0xd9bd86,
+    colour: 0xdcc089,
     roughness: options.brass === 'mirror' ? 0.06 : 0.3,
     grain: 0,
     occlusion: false,

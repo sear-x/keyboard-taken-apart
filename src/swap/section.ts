@@ -146,7 +146,7 @@ export function createSwapSection({ keyboard, rig, element, whole, requestFrame 
     if (!status) return;
     const name = keyName(index);
     status.textContent = out
-      ? `The ${name} switch is out of the board: its housing, the stem on top and two metal legs under it. Its square in the plate is empty.`
+      ? `The ${name} switch is out: its body, the stem on top and two metal legs underneath. Its square in the plate is empty.`
       : `The ${name} switch is back in its socket.`;
   };
 
