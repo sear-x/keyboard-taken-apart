@@ -99,12 +99,12 @@
 /* Coming back (scrolling up from the close-up) they arrive gently; they still leave at once. */
 .swap[data-live] .swap-hint,
 .swap[data-live] .swap-status {
-  transition: opacity 700ms var(--ease);
+  transition: opacity 280ms var(--ease);
 }
 
 .swap-button:not(:disabled) {
   transition:
-    opacity 700ms var(--ease),
+    opacity 280ms var(--ease),
     transform 150ms var(--ease);
 }
 
