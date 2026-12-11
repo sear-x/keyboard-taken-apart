@@ -75,6 +75,8 @@ export const INSIDE = {
   /** How dark the switch is drawn when seated (as keyboard/switches.ts), and the millimetres of lift by which it is fully itself. */
   seatedDark: 0.86,
   darkBelow: 9,
+  /** Where the journey begins: this share of a screen before the stretch reaches the top of the window. */
+  startsAt: 0.15,
   /** How many typed letters stay on the page. */
   letters: 14,
 } as const;
@@ -128,10 +130,14 @@ export function createInsideSection({ keyboard, swap, switchLook, element, size,
   // Where the stretch starts and how long it is: from the moment its top comes into view to the
   // moment the screen after it has arrived. Measured when the layout changes, never in a frame.
   let start = 0;
+  let pinAt = 0;
   let length = 1;
   const measure = (): void => {
     const top = element.getBoundingClientRect().top + window.scrollY;
-    start = top - window.innerHeight;
+    pinAt = top;
+    // The journey does not begin as this stretch comes into view, but most of a screen later:
+    // until then the board stays whole and still, with time to pull a switch.
+    start = top - window.innerHeight * INSIDE.startsAt;
     const end = Math.min(top + element.offsetHeight, document.documentElement.scrollHeight - window.innerHeight);
     length = Math.max(end - start, 1);
     requestFrame();
@@ -329,7 +335,7 @@ export function createInsideSection({ keyboard, swap, switchLook, element, size,
       const heights = [capMiddle, ...hero.middles.map((y) => body + y)];
       const reach = [9.5, 7.2, 4, 2.8, 4, 8];
       // The names lie in the block that sticks to the screen; until it has stuck it is still on its way up.
-      const pinTop = Math.max(0, start + window.innerHeight - window.scrollY);
+      const pinTop = Math.max(0, pinAt - window.scrollY);
       const column = project(view, key.cx, body, key.cz) - 13 * perMm - 18;
       for (let i = 0; i < names.length; i += 1) {
         setOpacity(names, shown.names, i, named);

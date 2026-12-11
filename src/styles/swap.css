@@ -115,8 +115,8 @@
 [data-apart='live'] .swap {
   /* Nearly two screens tall: the board stays put for most of a screen of scrolling, so there is
      time to pull a switch before the page moves on to the close-up. */
-  min-height: 185vh;
-  min-height: 185svh;
+  min-height: 100vh;
+  min-height: 100svh;
   padding-top: calc(var(--gutter) * 0.8);
   /* Room at the bottom for the closing line, which lies over the end of this screen. */
   padding-bottom: calc(var(--gutter) + var(--credit-space, 3rem));

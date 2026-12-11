@@ -127,7 +127,8 @@ export function openingPose(settled: Pose, settle: number, wide = true, push = 0
   const away = 1 - settle;
   return {
     ...settled,
-    yaw: settled.yaw + OPENING_SWING.yaw * away,
+    // On a wide screen the drawing is made square-on, and turns to the settled view as it fills.
+    yaw: wide ? settled.yaw * settle : settled.yaw + OPENING_SWING.yaw * away,
     pitch: settled.pitch + OPENING_SWING.pitch * away,
     shiftDown: settled.shiftDown + (wide ? OPENING_SWING.shiftDown * away : 0),
     // The camera starts a little further back and comes in while the board fills.

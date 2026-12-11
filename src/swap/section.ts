@@ -232,7 +232,9 @@ export function createSwapSection({ keyboard, rig, element, whole, requestFrame 
     },
     toggle,
     take() {
-      const index = order.length > 0 ? order[order.length - 1] : lastOut;
+      // Only an ordinary one-wide key: a long key's cap would hide the switch and its parts' names.
+      const single = (key: number) => KEYS[key].w <= 1;
+      const index = [...order].reverse().find(single) ?? (single(lastOut) ? lastOut : KEYS.findIndex((key) => key.code === 'KeyG'));
       const entry = pulled.get(index);
       const taken = { index, cap: entry?.cap.position ?? 0, body: entry?.body.position ?? 0, out: entry?.out ?? false };
       pulled.delete(index);
