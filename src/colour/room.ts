@@ -25,6 +25,38 @@ export interface RoomWave {
   delay: number;
 }
 
+/**
+ * The front that best matches the board's wave. Each sample is a point of the board: how far it
+ * is on screen from where the wave starts (across and down, CSS pixels) and how many seconds the
+ * wave takes to reach it. The camera looks at the board at an angle and from close by, so no
+ * single speed is exact; this is the flattened circle that passes closest to all the samples, so
+ * the room's front crosses the board where the keys are turning. Null if the samples do not allow one.
+ */
+export function fitWave(samples: ReadonlyArray<readonly [dx: number, dy: number, seconds: number]>, delay: number): RoomWave | null {
+  // Least squares for seconds² = a·dx² + b·dy².
+  let xx = 0;
+  let xy = 0;
+  let yy = 0;
+  let xt = 0;
+  let yt = 0;
+  for (const [dx, dy, seconds] of samples) {
+    const x = dx * dx;
+    const y = dy * dy;
+    const t = seconds * seconds;
+    xx += x * x;
+    xy += x * y;
+    yy += y * y;
+    xt += x * t;
+    yt += y * t;
+  }
+  const det = xx * yy - xy * xy;
+  if (Math.abs(det) < 1e-9) return null;
+  const a = (xt * yy - yt * xy) / det;
+  const b = (yt * xx - xt * xy) / det;
+  if (!(a > 0) || !(b > 0)) return null;
+  return { speed: 1 / Math.sqrt(a), squash: Math.sqrt(a / b), delay };
+}
+
 export interface Room {
   /**
    * Change to `name`'s room. (x, y) is where the change was asked from, in CSS pixels. With `wave`
@@ -34,8 +66,10 @@ export interface Room {
   dispose(): void;
 }
 
+/** How wide the front's soft edge is, pixels. */
+const FEATHER = 160;
 /** Pixels past the furthest corner the front runs, so its soft edge has left the screen when it ends. */
-const OVERRUN = 90;
+const OVERRUN = FEATHER + 20;
 const FADE_MS = 200;
 /** The blocks of text that change colour one by one as the front reaches them. Everything else follows the root. */
 const BLOCKS = '.hero .eyebrow, .hero h1, .hero-note, .hero-hint, .colours, .apart-pin, .swap-words, .credit';
@@ -79,7 +113,10 @@ export function createRoom(backdrop: HTMLElement, initial: Colourway): Room {
       let animation: Animation;
       try {
         if (wave && wave.speed > 0) {
-          const squash = Math.min(Math.max(wave.squash, 0.2), 1);
+          const squash = Math.min(Math.max(wave.squash, 0.2), 1.2);
+          // The front is soft; its middle is what the eye follows, and that runs half the soft
+          // edge's width behind the front's outer line. It sets off that much sooner.
+          const delay = Math.max(wave.delay - FEATHER / 2 / wave.speed, 0);
           /** How far the front has to travel to reach a point, measured the way it travels. */
           const distance = (px: number, py: number): number => Math.hypot(px - x, (py - y) / squash);
           const width = backdrop.clientWidth;
@@ -90,9 +127,10 @@ export function createRoom(backdrop: HTMLElement, initial: Colourway): Room {
           next.style.setProperty('--wave-y', `${y}px`);
           next.style.setProperty('--wave-rx', `${reach}px`);
           next.style.setProperty('--wave-ry', `${reach * squash}px`);
+          next.style.setProperty('--wave-feather', `${FEATHER}px`);
           animation = next.animate([{ '--wave': 0 }, { '--wave': 1 }] as Keyframe[], {
             duration: seconds * 1000,
-            delay: wave.delay * 1000,
+            delay: delay * 1000,
             easing: 'linear',
             fill: 'both',
           });

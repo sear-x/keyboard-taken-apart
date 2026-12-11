@@ -85,7 +85,7 @@ interface Pulled {
 }
 
 export interface SwapSection extends Section {
-  /** The section is in view and the board is whole: a key press here pulls a switch instead of pressing the key. */
+  /** The section has been reached: a key press here pulls a switch instead of pressing the key. */
   readonly live: boolean;
   /** Pull key `index`'s switch out, or put it back. */
   toggle(index: number): void;
@@ -132,6 +132,8 @@ export function createSwapSection({ keyboard, rig, element, whole, requestFrame 
 
   let progress = 0;
   let live = false;
+  /** A switch asked for before the board was whole, or -1. */
+  let waiting = -1;
   let lastWords = -1;
   let moving = false;
 
@@ -151,6 +153,11 @@ export function createSwapSection({ keyboard, rig, element, whole, requestFrame 
 
   const toggle = (index: number): void => {
     if (!live) return;
+    // Asked for while the board above is still closing: remembered, and done the moment it is whole.
+    if (!whole()) {
+      waiting = index;
+      return;
+    }
     let entry = pulled.get(index);
     if (!entry) {
       entry = { out: false, since: 0, cap: { position: 0, velocity: 0 }, body: { position: 0, velocity: 0 } };
@@ -216,9 +223,20 @@ export function createSwapSection({ keyboard, rig, element, whole, requestFrame 
     step(_clock: Clock, free: boolean, aspect: number) {
       progress = free ? scroll.progress() : 0;
       const wasLive = live;
-      live = progress >= SWAP.liveFrom && whole();
+      // Live as soon as the section is reached, so its button and its line are there at once. The
+      // board above follows the scroll on a spring and can still be closing for a moment after a
+      // quick scroll; they used to wait for it, and seemed late. A switch asked for meanwhile waits.
+      live = progress >= SWAP.liveFrom;
       // Leaving the section puts every switch back: the board above must be whole to come apart.
-      if (wasLive && !live && outCount > 0) putAllBack();
+      if (wasLive && !live) {
+        waiting = -1;
+        if (outCount > 0) putAllBack();
+      }
+      if (live && waiting >= 0 && whole()) {
+        const index = waiting;
+        waiting = -1;
+        toggle(index);
+      }
       if (wasLive !== live) {
         if (button) button.disabled = !live;
         // Until then its words do not take clicks meant for the keys under them (swap.css).

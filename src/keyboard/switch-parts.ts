@@ -18,6 +18,9 @@ import { PCB, PLATE, STACK, SWITCH } from './dimensions';
  *    two legs they end in, which go down into the socket.
  */
 const WHITE = 0xffffff;
+/** Painted on a part, this darkens its material's colour there: an opening or a seam. */
+const SHADOW = 0x4a4a4a;
+const LIGHT = { width: 4.6, depth: 1.5 } as const;
 const FLANGE = { width: SWITCH.footprint, height: 0.9 } as const;
 const LOWER = { base: 14.6, top: 14, height: 1.7 } as const;
 const HOOK = { width: 2.6, height: 2.2, proud: 0.5, apart: 3.9 } as const;
@@ -65,6 +68,10 @@ export function topHousingShape(): BufferGeometry {
       block(MOUTH.width, MOUTH.lip, MOUTH.lipWidth, 0, TOP, (side * (MOUTH.depth + MOUTH.lipWidth)) / 2, WHITE),
     ]),
     well(MOUTH.width, MOUTH.depthInside, MOUTH.depth, 0, TOP - MOUTH.depthInside, 0, WHITE),
+    // The slot for a light, in the lid in front of the stem: painted dark, so it reads as an opening.
+    block(LIGHT.width, 0.06, LIGHT.depth, 0, TOP - 0.02, (MOUTH.depth + rimDepth) / 2 + 0.25, SHADOW),
+    // The seam where the two housings meet: a thin dark line all round, as on the real part.
+    block(UPPER.base + 0.06, 0.22, UPPER.base + 0.06, 0, SEAM, 0, SHADOW),
     // Four hooks, two on each side, reaching down over the bottom housing.
     ...[-1, 1].flatMap((side) =>
       [-1, 1].map((end) =>

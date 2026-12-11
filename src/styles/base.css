@@ -51,7 +51,7 @@ body {
 .room-wave {
   --front: radial-gradient(
     ellipse calc(var(--wave) * var(--wave-rx)) calc(var(--wave) * var(--wave-ry)) at var(--wave-x) var(--wave-y),
-    #000 calc(100% - 70px),
+    #000 calc(100% - var(--wave-feather, 160px)),
     transparent 100%
   );
   position: absolute;

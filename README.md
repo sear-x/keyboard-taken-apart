@@ -10,9 +10,11 @@
 
 **The look (current choices):**
 - A room with one pool of light under the board, and a fine grain over it.
-- Four colourways, all built the same quiet way (two close key tones, one strong colour on Esc alone), each with its own room: Chalk and cobalt (paper room, the default), Stone and periwinkle (the owner's own grey board, the one dark room), Sage and cream (pale green paper), Rose and oxblood (blush paper).
+- Four colourways, all built the same quiet way (two close key tones, one strong colour on Esc alone), each with its own paper room: Chalk and cobalt (the default), Stone and periwinkle (the owner's own grey board, on cool grey paper), Sage and cream (pale green paper), Rose and oxblood (blush paper). No room is dark: going between a pale room and a dark one was a jolt.
 - Picking a colourway changes the page and the board as one thing: the new room spreads from the chosen chip at the same speed and in the same direction as the wave crossing the keys, and each block of text changes as that front reaches it.
 - The switches are in the owner's Periwinkle colours: pale blue top, mint bottom, periwinkle stem, gold legs.
+- Under a seated keycap a switch is drawn dark, so its colours do not show in the gaps between keys; it comes up to its own colour as its cap lifts or it is pulled.
+- The last screen's button and hint are there as soon as that screen is reached; a switch asked for while the board is still closing comes out the moment it is whole.
 - Key legends start on one shared left margin.
 - In the pull-apart, each caption has a thin line that runs to its own layer and ends in a dot on it.
 - Three typefaces: Instrument Serif for the big lines (its italic, in the accent colour, for the turn of each phrase), Geist for sentences and keycap legends, Geist Mono for small spaced labels and controls.

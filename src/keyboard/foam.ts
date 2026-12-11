@@ -51,9 +51,18 @@ export function thinSheetSteps(): Array<() => Mesh | null> {
   const strips: BufferGeometry[] = [];
   const { housing } = STABILISER;
 
+  /** A stabiliser post's slot: room for the post and, in front of it, the end of the wire that joins the pair. */
+  const slot = (x: number, cz: number) => ({ x0: x - housing.width / 2 - 0.5, x1: x + housing.width / 2 + 0.5, back: cz - 6.2, front: cz + 9 });
+  const slots = STABILISED.flatMap(({ key, spacing }) => [-1, 1].map((side) => ({ row: key.row, ...slot(key.cx + side * spacing, key.cz) })));
+  // The space bar's two slots reach past the sheet's front edge, so they are cut in from that edge
+  // as part of the outline. As closed holes they crossed the outline, and the cutting then filled
+  // stray wedges across the front row.
+  const reachesFront = (s: { front: number }) => s.front > hz - 0.5;
+  const openSlots = slots.filter(reachesFront).map((s) => ({ x0: s.x0, x1: s.x1, depth: hz - s.back }));
+
   const strip = (row: number) => (): null => {
     const blocks = blockNotches(hz);
-    const outline = notchedOutline({ hx, hz, cornerRadius: 1, back: blocks.back, front: [blockerNotch(hz), ...blocks.front] });
+    const outline = notchedOutline({ hx, hz, cornerRadius: 1, back: blocks.back, front: [blockerNotch(hz), ...blocks.front, ...openSlots] });
     // Rows meet half-way between their keys; the first and last strips run on to the sheet's edges.
     const back = row === 0 ? -hz - 1 : -FIELD.depth / 2 + row * UNIT;
     const front = row === ROWS - 1 ? hz + 1 : -FIELD.depth / 2 + (row + 1) * UNIT;
@@ -64,13 +73,8 @@ export function thinSheetSteps(): Array<() => Mesh | null> {
       for (const [x, z] of PCB.pins) holes.push(roundHole(key.cx + x, key.cz + z, PE_FOAM.legHole));
       for (const [x, z] of PCB.pegs) holes.push(roundHole(key.cx + x, key.cz + z, PE_FOAM.pegHole));
     }
-    for (const { key, spacing } of STABILISED) {
-      if (key.row !== row) continue;
-      for (const side of [-1, 1]) {
-        const x = key.cx + side * spacing;
-        // Room for the post and, in front of it, the end of the wire that joins the pair.
-        holes.push(rectHole(x - housing.width / 2 - 0.5, key.cz - 6.2, x + housing.width / 2 + 0.5, key.cz + 9));
-      }
+    for (const s of slots) {
+      if (s.row === row && !reachesFront(s)) holes.push(rectHole(s.x0, s.back, s.x1, s.front));
     }
     strips.push(createSheetGeometry(bandOutline(outline, back, front), holes, PE_FOAM.thickness, hx, hz));
     return null;
@@ -87,6 +91,9 @@ export function thinSheetSteps(): Array<() => Mesh | null> {
 
   return [...Array.from({ length: ROWS }, (_, row) => strip(row)), finish];
 }
+
+/** The least foam left between a window and the sheet's side edge, millimetres. */
+const EDGE = 2.5;
 
 const overlaps = (a: readonly number[], b: readonly number[], margin: number) =>
   a[0] < b[2] + margin && a[2] > b[0] - margin && a[1] < b[3] + margin && a[3] > b[1] - margin;
@@ -125,7 +132,13 @@ export function createCaseFoam(): Mesh {
   for (const key of KEYS) {
     if (key.row < 1 || key.row > 3) continue;
     const x = key.cx + PCB.socket.x;
-    const rect = [x - window.width / 2, key.cz - window.behind, x + window.width / 2, key.cz + window.inFront];
+    // Kept inside the sheet: a window that crossed the edge (the last column's did) left a stray filled wedge.
+    const rect = [
+      Math.max(x - window.width / 2, -halfWidth + EDGE),
+      key.cz - window.behind,
+      Math.min(x + window.width / 2, halfWidth - EDGE),
+      key.cz + window.inFront,
+    ];
     if (taken.some((other) => overlaps(rect, other, 1))) continue;
     holes.push(rectHole(rect[0], rect[1], rect[2], rect[3]));
   }

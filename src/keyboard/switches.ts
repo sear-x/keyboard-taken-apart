@@ -1,4 +1,4 @@
-import { Group, InstancedMesh, Matrix4, type BufferGeometry, type Material } from 'three';
+import { Color, Group, InstancedMesh, Matrix4, type BufferGeometry, type Material } from 'three';
 import { createPartMetal, createPartPlastic } from './blocks';
 import { SWITCH } from './dimensions';
 import { KEYS } from './layout';
@@ -22,9 +22,14 @@ export interface Switches {
   setDip(index: number, millimetres: number): void;
   /** Lift the whole of switch `index` out of the board by `millimetres`. */
   setPull(index: number, millimetres: number): void;
+  /** How covered the switches are by their keycaps, 1 (caps seated) to 0 (caps lifted clear). */
+  setCover(amount: number): void;
   /** Upload any changes made since the last call. Returns true if there were any. */
   commit(): boolean;
 }
+
+/** How dark a covered switch is drawn (share of its colour taken away), and the millimetres of pull by which it is fully itself again. */
+const COVER = { depth: 0.86, clearBy: 5 } as const;
 
 export function createSwitches(lookName: SwitchLookName): Switches {
   const look = SWITCH_LOOKS[lookName];
@@ -73,6 +78,23 @@ export function createSwitches(lookName: SwitchLookName): Switches {
   });
   group.add(...all);
 
+  // Under a seated keycap a switch stands in the cap's shadow. The scene's shadows do not reach
+  // into the narrow gaps between caps, and a pale housing shone out of them; so each switch is
+  // darkened by how covered it is, and comes up to its own colour as its cap lifts or it is pulled.
+  const shaded = [stems, bottoms, tops];
+  const tint = new Color();
+  let cover = 1;
+  let tintsChanged = false;
+  const shade = (index: number): void => {
+    const open = Math.min(pull[index] / COVER.clearBy, 1);
+    const level = 1 - COVER.depth * cover * (1 - open);
+    tint.setScalar(level);
+    for (const mesh of shaded) mesh.setColorAt(index, tint);
+    tintsChanged = true;
+  };
+  // Given their tints now, before any shader is built: a tint added later would mean a new shader.
+  for (let index = 0; index < KEYS.length; index += 1) shade(index);
+
   let stemsMoved = false;
   let bodiesMoved = false;
   const place = (index: number, whole: boolean): void => {
@@ -102,9 +124,18 @@ export function createSwitches(lookName: SwitchLookName): Switches {
       if (pull[index] === millimetres) return;
       pull[index] = millimetres;
       place(index, true);
+      shade(index);
+    },
+    setCover(amount) {
+      const rounded = Math.round(amount * 50) / 50;
+      if (rounded === cover) return;
+      cover = rounded;
+      for (let index = 0; index < KEYS.length; index += 1) shade(index);
     },
     commit() {
-      const changed = stemsMoved || bodiesMoved;
+      if (tintsChanged) for (const mesh of shaded) mesh.instanceColor!.needsUpdate = true;
+      const changed = stemsMoved || bodiesMoved || tintsChanged;
+      tintsChanged = false;
       if (stemsMoved) stems.instanceMatrix.needsUpdate = springs.instanceMatrix.needsUpdate = true;
       if (bodiesMoved) for (const mesh of fixed) mesh.instanceMatrix.needsUpdate = true;
       stemsMoved = bodiesMoved = false;

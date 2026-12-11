@@ -8,13 +8,14 @@ import { createStage } from '../app/renderer';
 import '../app/review';
 import type { Surface } from '../app/surface';
 import { createRecolour, RECOLOUR } from '../colour/recolour';
-import type { RoomWave } from '../colour/room';
+import { fitWave, type RoomWave } from '../colour/room';
 import { createBoardPointer } from '../input/board-pointer';
 import type { KeyInput } from '../input/keys';
 import { COLOURWAYS, type Colourway } from '../keyboard/colourways';
 import { createKeyboard } from '../keyboard/keyboard';
 import { CapMove } from '../keyboard/keycaps';
 import { KEYS } from '../keyboard/layout';
+import { CASE_HALF } from '../keyboard/shape';
 import { LEGEND_FONT_QUERY } from '../keyboard/legends';
 import { CASE_COLOURS } from '../keyboard/materials';
 import { createContactShadow } from '../lighting/contact-shadow';
@@ -323,16 +324,20 @@ export async function createHero(
       recolour.set(name, origin, look.recolour, waved);
       requestFrame();
       if (!waved || !lastView || !origin || look.recolour !== 'wave' || prefersReducedMotion()) return null;
-      // The wave as the screen shows it: how many pixels a millimetre of board covers, across the
-      // board and from front to back, measured at the middle of the board.
-      const SPAN = 100;
-      const [cx, cy] = pointOnScreen(lastView, 0, 0, width, height);
-      const [ax, ay] = pointOnScreen(lastView, SPAN, 0, width, height);
-      const [dx, dy] = pointOnScreen(lastView, 0, SPAN, width, height);
-      const across = Math.hypot(ax - cx, ay - cy) / SPAN;
-      const depth = Math.hypot(dx - cx, dy - cy) / SPAN;
+      // The wave as the screen shows it: for points all over the board, where each is on screen
+      // from the place the change was asked, and when the wave reaches it. The room's front is
+      // fitted to those (colour/room.ts), so it crosses the board with the keys' change of colour.
+      const samples: Array<[number, number, number]> = [];
+      for (const fx of [-1, -0.5, 0, 0.5, 1]) {
+        for (const fz of [-1, 0, 1]) {
+          const px = fx * CASE_HALF.width;
+          const pz = fz * CASE_HALF.depth;
+          const [sx, sy] = pointOnScreen(lastView, px, pz, width, height);
+          samples.push([sx - x, sy - y, Math.hypot(px - origin[0], pz - origin[1]) / RECOLOUR.wave.speed]);
+        }
+      }
       // A key turns colour at the bottom of its dip, half its own time after the wave reaches it.
-      return { speed: RECOLOUR.wave.speed * across, squash: depth / Math.max(across, 1e-6), delay: RECOLOUR.wave.key * 0.5 };
+      return fitWave(samples, RECOLOUR.wave.key * 0.5);
     },
     dispose() {
       disposed = true;
@@ -380,6 +385,7 @@ export async function createHero(
       hover.set(seated >= 1 ? pointer.hover : -1);
       if (hover.step(clock.delta, liftKey)) moving = true;
       if (recolour.step(clock.delta, calm)) moving = true;
+      keyboard.switches.setCover(seated);
 
       // Any key or switch that moved changes the shadows it casts on its neighbours.
       const capsMoved = keyboard.keycaps.commit();

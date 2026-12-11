@@ -2,8 +2,8 @@
  * Design tokens.
  *
  * The page is a room with one pool of light where the board sits. Each keyboard colourway brings
- * its own room: picking one on the first screen changes the room with the board. Three rooms are
- * paper with dark ink; one (stone) is dark.
+ * its own room: picking one on the first screen changes the room with the board. Every room is
+ * paper with dark ink; only its tint changes.
  *
  * Who carries a colourway's name (src/colour/room.ts): the backdrop, which changes behind a front
  * that spreads from the chosen chip in step with the wave on the board; each block of text, which
@@ -55,16 +55,20 @@
   --on-accent: #f6f3ec;
 }
 
-/* Stone and periwinkle: the one dark room, neutral grey, for the grey board. */
+/*
+ * Stone and periwinkle: cool grey paper for the dark grey board. It was a dark room; going from a
+ * pale room to a dark one and back was a jolt next to the quiet changes between the others, so
+ * every room is now paper and only its tint changes.
+ */
 [data-colourway='stone'] {
-  --page: #111214;
-  --stage-pool: #3d3f45;
-  --stage-mid: #1d1e21;
-  --stage-edge: #0a0a0c;
-  --ink: #f1efe9;
-  --ink-soft: #adafb6;
-  --accent: #a9abf5;
-  --on-accent: #121228;
+  --page: #d6d7da;
+  --stage-pool: #eeeff1;
+  --stage-mid: #d6d7db;
+  --stage-edge: #b3b5ba;
+  --ink: #17181c;
+  --ink-soft: #484a51;
+  --accent: #5053c9;
+  --on-accent: #f1f1f6;
 }
 
 /* Sage and cream: pale green paper. */

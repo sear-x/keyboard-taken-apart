@@ -23,9 +23,9 @@ export const SWITCH_LOOKS = {
    * a periwinkle stem and gold legs. Solid, not clear. This is the one the site shows.
    */
   'periwinkle': {
-    top: { colour: 0xbfd6ee, clear: 0 },
-    bottom: { colour: 0xbfe5d2, clear: 0 },
-    stem: 0x8b8de8,
+    top: { colour: 0x8fb4e3, clear: 0 },
+    bottom: { colour: 0x7fcfab, clear: 0 },
+    stem: 0x6f62dc,
     spring: 0xc3c6ca,
     contacts: 0xc8a55a,
   },

@@ -7,8 +7,8 @@
  * colourway are in src/styles/tokens.css under the same name.
  *
  * All four are built the same quiet way as the first: two close tones for the keys, one strong
- * colour for Esc alone, and a room in the same family. Three rooms are paper; `stone` is the
- * owner's own board (grey keys in a dark grey case) and has the one dark room.
+ * colour for Esc alone, and a paper room in the same family. `stone` is the owner's own board
+ * (grey keys in a dark grey case).
  */
 export interface ColourwayDef {
   /** What the picker calls it. */
@@ -32,7 +32,7 @@ export const COLOURWAYS = {
   },
   stone: {
     label: 'Stone and periwinkle',
-    says: 'Pale grey letter keys, dark grey outer keys, a periwinkle Esc. Dark grey case, in a dark room.',
+    says: 'Pale grey letter keys, dark grey outer keys, a periwinkle Esc. Dark grey case, in a cool grey room.',
     alpha: 0xc6c4bf,
     mod: 0x4a4c51,
     accent: 0x8b8de8,
