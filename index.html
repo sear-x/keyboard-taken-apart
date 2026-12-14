@@ -34,6 +34,15 @@
     <!-- The one WebGL canvas. Decorative: everything it shows is also said in the page text. -->
     <canvas id="stage" aria-hidden="true"></canvas>
 
+    <!-- What a phone, a touch tablet or a very narrow window gets instead of the site (src/app/small-screen.ts). -->
+    <section class="small-screen" hidden aria-labelledby="small-screen-title">
+      <p class="eyebrow">The keyboard, taken apart</p>
+      <h1 id="small-screen-title">Made for a <em>bigger screen.</em></h1>
+      <p>This is a keyboard you type on, open up layer by layer and pull a switch out of. It needs a real keyboard and room to show one.</p>
+      <p>Please open it on a laptop or desktop computer.</p>
+      <p class="small-screen-where"></p>
+    </section>
+
     <main>
       <section class="hero" aria-labelledby="title">
         <p class="eyebrow">Type on it &middot; Open it &middot; Pull a switch</p>

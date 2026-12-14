@@ -10,11 +10,15 @@ import './styles/apart.css';
 import './styles/colours.css';
 import './styles/swap.css';
 import './styles/inside.css';
+import './styles/small-screen.css';
+
 
 import { installCapture, isCapture } from './app/capture';
 import { startLoop } from './app/loop';
 import { onReducedMotionChange } from './app/reduced-motion';
 import './app/review';
+import { showSmallScreenInstead } from './app/small-screen';
+
 import { FrameStats } from './app/stats';
 import { createSurface } from './app/surface';
 import { nextFrame, noPause } from './app/yield';
@@ -219,4 +223,10 @@ async function loadBoardCode(): Promise<typeof import('./scene/hero')> {
 // half-way down (where the browser would put it) starts it in the middle.
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 window.scrollTo(0, 0);
-start();
+// A phone or touch tablet gets a screen saying to open the site on a computer; nothing else starts.
+if (showSmallScreenInstead()) {
+  const where = document.querySelector('.small-screen-where');
+  if (where) where.textContent = (location.host + location.pathname).replace(/\/$/, '');
+} else {
+  start();
+}

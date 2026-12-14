@@ -1,0 +1,48 @@
+/*
+ * The screen a phone, a touch tablet or a very narrow window gets instead of the site
+ * (app/small-screen.ts): the room, and a few lines saying to open it on a computer.
+ */
+[data-screen='small'] #stage,
+[data-screen='small'] body > :not(.backdrop):not(.small-screen) {
+  display: none;
+}
+
+.small-screen {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: var(--gutter);
+  padding-bottom: calc(var(--gutter) + env(safe-area-inset-bottom, 0px));
+}
+
+.small-screen[hidden] {
+  display: none;
+}
+
+.small-screen .eyebrow {
+  margin-bottom: 1rem;
+}
+
+.small-screen h1 {
+  margin-bottom: 1.25rem;
+}
+
+.small-screen p:not(.eyebrow) {
+  max-width: 26rem;
+}
+
+.small-screen p + p:not(.eyebrow) {
+  margin-top: 0.75rem;
+}
+
+.small-screen-where {
+  color: var(--ink-soft);
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  overflow-wrap: anywhere;
+}
