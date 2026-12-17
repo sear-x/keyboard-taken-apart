@@ -4,12 +4,14 @@ An interactive 3D study of a mechanical keyboard in the browser -- built procedu
 
 **Live site:** https://sear-x.github.io/keyboard-taken-apart/
 
+Made for a laptop or desktop: it wants a real keyboard and room to show one. On a phone, a touch tablet or a very narrow window it shows a short "open this on a computer" screen instead, and the 3D board is never downloaded.
+
 ![The keyboard, taken apart -- hero view in Chalk and cobalt](docs/hero.webp)
 
 ## What is on the page
 
 1. **Opening drawing to solid board**: Opens with a lightweight plain-WebGL line drawing that fills into the full 3D keyboard as soon as the scene finishes building.
-2. **Live typing and four colourways**: Press any key on your physical keyboard (or click/tap keys on screen) to see it depress; `Space` always presses the space bar without scrolling the page. Switch between four paper-lit colourways (*Chalk and cobalt*, *Stone and periwinkle*, *Sage and cream*, and *Rose and oxblood*) with a synchronized wave across the keycaps and room.
+2. **Live typing and four colourways**: Press any key on your physical keyboard (or click keys on screen) to see it depress; `Space` always presses the space bar without scrolling the page. Switch between four paper-lit colourways (*Chalk and cobalt*, *Stone and periwinkle*, *Sage and cream*, and *Rose and oxblood*) with a synchronized wave across the keycaps and room.
 3. **Eight layers, top to bottom**: Scroll to separate the board into keycaps, linear switches, metal plate, plate foam, thin switch foam, hot-swap PCB, case foam, and a hollowed aluminium case -- each with its own leader line and plain-English caption.
 4. **Every switch pulls out**: Press or click any key (or use the button) to lift its keycap and hot-swap switch straight out of the board, then seat it back.
 5. **Inside one key**: Scroll further to pull one switch into close-up, separate its six parts (keycap, top housing, stem, coil spring, gold contact leaves, and bottom housing), then turn the housings to glass so you can scroll or hold any key to compress the spring, close the contacts, and type its letter on screen.
@@ -52,7 +54,7 @@ npm run typecheck
 - **100% procedural geometry**: The case, plate, foams, PCB, hot-swap sockets, keycaps, legends, and six-part linear switch are constructed in TypeScript (`src/keyboard/`, `src/inside/`) rather than loaded from multi-megabyte `.glb` files.
 - **Two-stage WebGL boot**: `src/main.ts` intentionally avoids importing `three`. It paints the opening outline first, then dynamically imports `src/scene/hero.ts` and builds geometry across animation frames so the first paint stays responsive.
 - **Self-hosted typography**: Uses `@fontsource/instrument-serif`, `@fontsource-variable/geist`, and `@fontsource-variable/geist-mono` with zero external font CDNs at runtime.
-- **Responsive and accessible fallback**: Rotates the board vertically for portrait mobile viewports, respects `prefers-reduced-motion`, announces switch contact states via live regions, and degrades to clean readable HTML if WebGL is unavailable.
+- **Desktop only, with accessible fallbacks**: Phones and touch tablets get a plain "made for a bigger screen" page (`src/app/small-screen.ts`). On a computer it respects `prefers-reduced-motion`, announces switch contact states via live regions, and degrades to clean readable HTML if WebGL is unavailable.
 
 ## Project structure
 
