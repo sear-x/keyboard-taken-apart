@@ -1,4 +1,5 @@
 import { defineConfig, type Plugin } from 'vite';
+import { SMALL_SCREEN } from './src/app/small-screen';
 
 /**
  * Where the site is served from: the root locally (preview.bat and the owner's own server). The
@@ -22,10 +23,13 @@ function preloadBoardCode(): Plugin {
           (item) => item.type === 'chunk' && item.isDynamicEntry && item.name === 'hero',
         );
         if (!chunk) return [];
+        // Asked for by a line of script, not a plain tag, so that a phone (which only gets the
+        // "open this on a computer" screen, src/app/small-screen.ts) never downloads it.
+        const href = JSON.stringify(`${BASE}${chunk.fileName}`);
         return [
           {
-            tag: 'link',
-            attrs: { rel: 'modulepreload', href: `${BASE}${chunk.fileName}`, fetchpriority: 'low' },
+            tag: 'script',
+            children: `if(!matchMedia(${JSON.stringify(SMALL_SCREEN)}).matches){const l=document.createElement("link");l.rel="modulepreload";l.href=${href};l.setAttribute("fetchpriority","low");document.head.append(l)}`,
             injectTo: 'head',
           },
         ];
